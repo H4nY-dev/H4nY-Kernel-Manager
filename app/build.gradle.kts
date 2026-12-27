@@ -39,6 +39,9 @@ kotlin {
 }
 
 dependencies {
+    // Persistent application preferences
+    implementation("androidx.datastore:datastore-preferences:1.1.7")
+
     val composeBom = platform(
         "androidx.compose:compose-bom:2025.06.01"
     )

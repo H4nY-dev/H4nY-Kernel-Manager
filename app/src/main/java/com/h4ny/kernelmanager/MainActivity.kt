@@ -5,10 +5,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.h4ny.kernelmanager.ui.screens.FoundationScreen
+import com.h4ny.kernelmanager.ui.theme.ApplySystemBars
 import com.h4ny.kernelmanager.ui.theme.H4nYKernelManagerTheme
+import com.h4ny.kernelmanager.ui.theme.ThemeViewModel
 
 class MainActivity : ComponentActivity() {
+
+    private val themeViewModel: ThemeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,8 +30,25 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
-            H4nYKernelManagerTheme {
-                FoundationScreen()
+            val themeMode by themeViewModel.themeMode.collectAsState()
+            val isSaving by themeViewModel.isSaving.collectAsState()
+            val error by themeViewModel.error.collectAsState()
+
+            ApplySystemBars(
+                activity = this@MainActivity,
+                themeMode = themeMode
+            )
+
+            H4nYKernelManagerTheme(
+                themeMode = themeMode
+            ) {
+                FoundationScreen(
+                    themeMode = themeMode,
+                    isSaving = isSaving,
+                    error = error,
+                    onThemeSelected = themeViewModel::setThemeMode,
+                    onDismissError = themeViewModel::clearError
+                )
             }
         }
     }
