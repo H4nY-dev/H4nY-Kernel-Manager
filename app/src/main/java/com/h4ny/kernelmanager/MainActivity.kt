@@ -8,7 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.h4ny.kernelmanager.ui.screens.FoundationScreen
+import com.h4ny.kernelmanager.ui.navigation.H4nYAppScaffold
 import com.h4ny.kernelmanager.ui.theme.ApplySystemBars
 import com.h4ny.kernelmanager.ui.theme.H4nYKernelManagerTheme
 import com.h4ny.kernelmanager.ui.theme.ThemeViewModel
@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
             H4nYKernelManagerTheme(
                 themeMode = themeMode
             ) {
-                FoundationScreen(
+                H4nYAppScaffold(
                     themeMode = themeMode,
                     isSaving = isSaving,
                     error = error,
