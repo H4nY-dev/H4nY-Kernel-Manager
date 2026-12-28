@@ -16,8 +16,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
 import com.h4ny.kernelmanager.ui.theme.H4nYShapes
@@ -32,6 +36,7 @@ fun H4nYBottomNavigationBar(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val largeText = LocalDensity.current.fontScale > 1.5f
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -65,13 +70,21 @@ fun H4nYBottomNavigationBar(
                         val selected =
                             destination == selectedDestination
 
+                        val itemModifier = when {
+                            !largeText -> Modifier.weight(1f)
+                            selected -> Modifier
+                                .weight(1f)
+                                .widthIn(min = 48.dp)
+                            else -> Modifier.width(48.dp)
+                        }
+
                         NavigationBarItem(
                             destination = destination,
                             selected = selected,
                             onClick = {
                                 onDestinationSelected(destination)
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = itemModifier
                         )
                     }
             }
@@ -88,6 +101,8 @@ private fun NavigationBarItem(
 ) {
     val colors = MaterialTheme.colorScheme
 
+    val largeText = LocalDensity.current.fontScale > 1.5f
+
     val contentColor = if (selected) {
         colors.primary
     } else {
@@ -97,6 +112,15 @@ private fun NavigationBarItem(
     Column(
         modifier = modifier
             .heightIn(min = H4nYDimensions.NavigationItemMinHeight)
+            .then(
+                if (largeText && !selected) {
+                    Modifier.semantics {
+                        contentDescription = destination.title
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .selectable(
                 selected = selected,
                 onClick = onClick,
@@ -120,18 +144,25 @@ private fun NavigationBarItem(
 
         Spacer(modifier = Modifier.height(H4nYDimensions.SpacingXXSmall))
 
-        Text(
-            text = destination.title,
-            color = contentColor,
-            fontSize = 11.sp,
-            fontWeight = if (selected) {
-                FontWeight.SemiBold
-            } else {
-                FontWeight.Normal
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        if (!largeText || selected) {
+            Text(
+                text = destination.title,
+                color = contentColor,
+                fontSize = 11.sp,
+                fontWeight = if (selected) {
+                    FontWeight.SemiBold
+                } else {
+                    FontWeight.Normal
+                },
+                textAlign = TextAlign.Center,
+                maxLines = if (largeText) Int.MAX_VALUE else 1,
+                overflow = if (largeText) {
+                    TextOverflow.Clip
+                } else {
+                    TextOverflow.Ellipsis
+                }
+            )
+        }
 
         Spacer(modifier = Modifier.height(5.dp))
 

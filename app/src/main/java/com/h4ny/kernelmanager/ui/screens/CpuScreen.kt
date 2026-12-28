@@ -3,8 +3,8 @@ package com.h4ny.kernelmanager.ui.screens
 import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticSection
 import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.ui.components.H4nYMetricCard
+import com.h4ny.kernelmanager.ui.components.H4nYResponsiveMetricPair
 import com.h4ny.kernelmanager.ui.components.H4nYMetricValue
-import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
 
 
 import androidx.compose.foundation.layout.*
@@ -52,27 +52,26 @@ fun CpuScreen(
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        H4nYDimensions.SpacingXSmall
-                    )
-                ) {
-                    H4nYMetricCard(
-                        label = "CPU Frequency",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "MHz",
-                        iconRes = R.drawable.ic_nav_cpu
-                    )
-                    H4nYMetricCard(
-                        label = "CPU Temperature",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "°C",
-                        iconRes = R.drawable.ic_metric_temperature
-                    )
-                }
+                H4nYResponsiveMetricPair(
+                    first = {
+                            H4nYMetricCard(
+                                label = "CPU Frequency",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "MHz",
+                                iconRes = R.drawable.ic_nav_cpu
+                            )
+                    },
+                    second = {
+                            H4nYMetricCard(
+                                label = "CPU Temperature",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "°C",
+                                iconRes = R.drawable.ic_metric_temperature
+                            )
+                    }
+                )
             }
         )
 

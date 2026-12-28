@@ -3,8 +3,8 @@ package com.h4ny.kernelmanager.ui.screens
 import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticSection
 import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.ui.components.H4nYMetricCard
+import com.h4ny.kernelmanager.ui.components.H4nYResponsiveMetricPair
 import com.h4ny.kernelmanager.ui.components.H4nYMetricValue
-import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
 
 
 import androidx.compose.foundation.layout.*
@@ -50,48 +50,46 @@ fun RamScreen(
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        H4nYDimensions.SpacingXSmall
-                    )
-                ) {
-                    H4nYMetricCard(
-                        label = "Total RAM",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "GiB",
-                        iconRes = R.drawable.ic_nav_ram
-                    )
-                    H4nYMetricCard(
-                        label = "Used RAM",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "GiB",
-                        iconRes = R.drawable.ic_nav_ram
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        H4nYDimensions.SpacingXSmall
-                    )
-                ) {
-                    H4nYMetricCard(
-                        label = "Available RAM",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "GiB",
-                        iconRes = R.drawable.ic_nav_ram
-                    )
-                    H4nYMetricCard(
-                        label = "Cached RAM",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "GiB",
-                        iconRes = R.drawable.ic_nav_ram
-                    )
-                }
+                H4nYResponsiveMetricPair(
+                    first = {
+                            H4nYMetricCard(
+                                label = "Total RAM",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "GiB",
+                                iconRes = R.drawable.ic_nav_ram
+                            )
+                    },
+                    second = {
+                            H4nYMetricCard(
+                                label = "Used RAM",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "GiB",
+                                iconRes = R.drawable.ic_nav_ram
+                            )
+                    }
+                )
+                H4nYResponsiveMetricPair(
+                    first = {
+                            H4nYMetricCard(
+                                label = "Available RAM",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "GiB",
+                                iconRes = R.drawable.ic_nav_ram
+                            )
+                    },
+                    second = {
+                            H4nYMetricCard(
+                                label = "Cached RAM",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "GiB",
+                                iconRes = R.drawable.ic_nav_ram
+                            )
+                    }
+                )
             }
         )
 

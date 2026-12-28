@@ -20,11 +20,11 @@ class ThemeViewModel(
     private val repository =
         PreferencesRepository(application)
 
-    val themeMode: StateFlow<ThemeMode> =
+    val themeMode: StateFlow<ThemeMode?> =
         repository.themeMode.stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
-            initialValue = ThemeMode.DEFAULT
+            initialValue = null
         )
 
     private val _isSaving = MutableStateFlow(false)
@@ -38,7 +38,11 @@ class ThemeViewModel(
         _error.asStateFlow()
 
     fun setThemeMode(mode: ThemeMode) {
-        if (_isSaving.value || themeMode.value == mode) {
+        if (
+            _isSaving.value ||
+            themeMode.value == null ||
+            themeMode.value == mode
+        ) {
             return
         }
 

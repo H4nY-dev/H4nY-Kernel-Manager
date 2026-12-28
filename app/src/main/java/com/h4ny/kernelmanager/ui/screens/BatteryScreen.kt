@@ -3,8 +3,8 @@ package com.h4ny.kernelmanager.ui.screens
 import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticSection
 import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.ui.components.H4nYMetricCard
+import com.h4ny.kernelmanager.ui.components.H4nYResponsiveMetricPair
 import com.h4ny.kernelmanager.ui.components.H4nYMetricValue
-import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
 
 
 import androidx.compose.foundation.layout.*
@@ -50,47 +50,45 @@ fun BatteryScreen(
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        H4nYDimensions.SpacingXSmall
-                    )
-                ) {
-                    H4nYMetricCard(
-                        label = "Temperature",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "°C",
-                        iconRes = R.drawable.ic_metric_temperature
-                    )
-                    H4nYMetricCard(
-                        label = "Voltage",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "mV",
-                        iconRes = R.drawable.ic_metric_voltage
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        H4nYDimensions.SpacingXSmall
-                    )
-                ) {
-                    H4nYMetricCard(
-                        label = "Current",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        unit = "mA",
-                        iconRes = R.drawable.ic_metric_current
-                    )
-                    H4nYMetricCard(
-                        label = "Health",
-                        value = H4nYMetricValue.Unavailable,
-                        modifier = Modifier.weight(1f),
-                        iconRes = R.drawable.ic_metric_health
-                    )
-                }
+                H4nYResponsiveMetricPair(
+                    first = {
+                            H4nYMetricCard(
+                                label = "Temperature",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "°C",
+                                iconRes = R.drawable.ic_metric_temperature
+                            )
+                    },
+                    second = {
+                            H4nYMetricCard(
+                                label = "Voltage",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "mV",
+                                iconRes = R.drawable.ic_metric_voltage
+                            )
+                    }
+                )
+                H4nYResponsiveMetricPair(
+                    first = {
+                            H4nYMetricCard(
+                                label = "Current",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "mA",
+                                iconRes = R.drawable.ic_metric_current
+                            )
+                    },
+                    second = {
+                            H4nYMetricCard(
+                                label = "Health",
+                                value = H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                iconRes = R.drawable.ic_metric_health
+                            )
+                    }
+                )
             }
         )
 

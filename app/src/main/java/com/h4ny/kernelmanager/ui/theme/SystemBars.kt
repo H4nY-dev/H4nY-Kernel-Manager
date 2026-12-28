@@ -5,7 +5,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import com.h4ny.kernelmanager.data.model.ThemeMode
 
 @Composable
@@ -22,7 +22,7 @@ fun ApplySystemBars(
         ThemeMode.SYSTEM -> systemDark
     }
 
-    SideEffect {
+    LaunchedEffect(activity, darkTheme) {
         val style = if (darkTheme) {
             SystemBarStyle.dark(
                 android.graphics.Color.TRANSPARENT

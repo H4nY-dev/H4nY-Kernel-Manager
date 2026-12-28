@@ -30,7 +30,11 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
-            val themeMode by themeViewModel.themeMode.collectAsState()
+            val loadedThemeMode by
+                themeViewModel.themeMode.collectAsState()
+
+            val themeMode = loadedThemeMode
+                ?: return@setContent
             val isSaving by themeViewModel.isSaving.collectAsState()
             val error by themeViewModel.error.collectAsState()
 

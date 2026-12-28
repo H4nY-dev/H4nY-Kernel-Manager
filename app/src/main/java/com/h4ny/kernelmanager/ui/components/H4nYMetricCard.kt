@@ -12,6 +12,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -312,6 +313,7 @@ private fun AdaptiveNumericMetric(
     unitColor: Color
 ) {
     val textMeasurer = rememberTextMeasurer()
+    val fontScale = LocalDensity.current.fontScale
 
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth()
@@ -373,7 +375,11 @@ private fun AdaptiveNumericMetric(
             val numericText = AnnotatedString(value)
 
             val originalSize = metricStyle.fontSize.value
-            val minimumSize = minOf(originalSize, 12f)
+            val minimumSize = if (fontScale > 1.3f) {
+                originalSize
+            } else {
+                minOf(originalSize, 12f)
+            }
 
             var selectedStyle = metricStyle
 
