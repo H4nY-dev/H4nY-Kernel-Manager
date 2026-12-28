@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.h4ny.kernelmanager.data.diagnostics.DiagnosticRepository
 import com.h4ny.kernelmanager.data.diagnostics.DiagnosticSnapshot
+import com.h4ny.kernelmanager.data.diagnostics.RuntimeIntegrationInformation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +15,9 @@ import kotlinx.coroutines.launch
 
 data class DiagnosticUiState(
     val snapshot: DiagnosticSnapshot? = null,
-    val isRefreshing: Boolean = false
+    val isRefreshing: Boolean = false,
+    val isVerifyingRoot: Boolean = false,
+    val hasError: Boolean = false
 )
 
 class DiagnosticViewModel(
@@ -29,22 +33,60 @@ class DiagnosticViewModel(
     val state: StateFlow<DiagnosticUiState> =
         _state.asStateFlow()
 
-    private var refreshJob: Job? = null
+    private var diagnosticJob: Job? = null
+
+    private var runtime =
+        RuntimeIntegrationInformation()
 
     fun refresh() {
-        if (refreshJob?.isActive == true) return
+        runDiagnostics(verifyRoot = false)
+    }
 
-        refreshJob = viewModelScope.launch {
-            _state.value =
-                _state.value.copy(isRefreshing = true)
+    // Called only from an explicit user action.
+    fun verifyRootAccess() {
+        runDiagnostics(verifyRoot = true)
+    }
+
+    private fun runDiagnostics(verifyRoot: Boolean) {
+
+        if (diagnosticJob?.isActive == true) return
+
+        diagnosticJob = viewModelScope.launch {
+
+            _state.value = _state.value.copy(
+                isRefreshing = !verifyRoot,
+                isVerifyingRoot = verifyRoot,
+                hasError = false
+            )
 
             try {
-                _state.value = DiagnosticUiState(
-                    snapshot = repository.snapshot()
+                if (verifyRoot) {
+                    runtime = RuntimeIntegrationInformation()
+
+                    runtime =
+                        repository.verifyRuntimeIntegration()
+                }
+
+                _state.value = _state.value.copy(
+                    snapshot = repository.snapshot(runtime)
                 )
+
+            } catch (error: CancellationException) {
+                throw error
+
+            } catch (error: Exception) {
+                runtime = RuntimeIntegrationInformation()
+
+                _state.value = _state.value.copy(
+                    snapshot = null,
+                    hasError = true
+                )
+
             } finally {
-                _state.value =
-                    _state.value.copy(isRefreshing = false)
+                _state.value = _state.value.copy(
+                    isRefreshing = false,
+                    isVerifyingRoot = false
+                )
             }
         }
     }

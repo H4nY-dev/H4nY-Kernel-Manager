@@ -45,5 +45,7 @@ data class KernelIntegrationInformation(
     val buildMetadata: KernelBuildMetadata?,
     val manager: DiagnosticResult<RootManagerInformation>,
     val rootAccess: RootAccessState,
-    val selinux: DiagnosticResult<SelinuxState>
+    val selinux: DiagnosticResult<SelinuxState>,
+    val runtime: RuntimeIntegrationInformation =
+        RuntimeIntegrationInformation()
 )

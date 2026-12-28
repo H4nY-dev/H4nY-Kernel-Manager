@@ -3,7 +3,8 @@ package com.h4ny.kernelmanager.data.diagnostics
 enum class DiagnosticSource {
     ANDROID_API,
     PROCFS,
-    SYSFS
+    SYSFS,
+    ROOT_COMMAND
 }
 
 enum class DiagnosticFailure {

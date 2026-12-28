@@ -22,14 +22,62 @@ class DiagnosticRepository(context: Context) {
     private val kernelReader =
         KernelFileReader()
 
-    suspend fun snapshot(): DiagnosticSnapshot =
-        DiagnosticSnapshot(
+    private val rootSource =
+        RootDiagnosticSource()
+
+    suspend fun snapshot(
+        runtime: RuntimeIntegrationInformation =
+            RuntimeIntegrationInformation()
+    ): DiagnosticSnapshot {
+
+        val integration = when (
+            val result = integrationSource.snapshot()
+        ) {
+            is DiagnosticResult.Available -> {
+                val info = result.value
+
+                result.copy(
+                    value = info.copy(
+                        rootAccess = runtime.rootAccess,
+                        selinux = runtime.selinux ?: info.selinux,
+                        runtime = runtime,
+                        compatibility =
+                            KernelCompatibilityEvaluator.evaluate(
+                                identity = info.identity,
+                                device = info.device,
+                                runtime = runtime
+                            )
+                    )
+                )
+            }
+
+            is DiagnosticResult.Unavailable -> result
+        }
+
+        return DiagnosticSnapshot(
             device = androidSource.device(),
             memory = androidSource.memory(),
             battery = androidSource.battery(),
             cpuOnline = kernelReader.read(KernelNode.CPU_ONLINE),
-            integration = integrationSource.snapshot()
+            integration = integration
         )
+    }
+
+    // Explicit user action only.
+    suspend fun verifyRuntimeIntegration():
+        RuntimeIntegrationInformation {
+
+        val rootAccess = rootSource.verifyRootAccess()
+
+        return RuntimeIntegrationInformation(
+            rootAccess = rootAccess,
+            selinux = if (rootAccess == RootAccessState.GRANTED) {
+                rootSource.readSelinux()
+            } else {
+                null
+            }
+        )
+    }
 
     suspend fun readKernelNode(
         node: KernelNode
