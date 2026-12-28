@@ -1,15 +1,23 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
+import com.h4ny.kernelmanager.data.diagnostics.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.ui.res.stringResource
 
 import com.h4ny.kernelmanager.ui.components.H4nYBrandLogo
 
-import android.os.Build
-import android.system.Os
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.ui.components.*
@@ -38,19 +45,37 @@ import com.h4ny.kernelmanager.ui.theme.h4nyColors
  */
 @Composable
 fun DashboardScreen(
+    diagnosticViewModel: DiagnosticViewModel,
     modifier: Modifier = Modifier
 ) {
-    val kernelRelease = remember {
-        runCatching {
-            Os.uname().release
-        }.getOrNull()?.takeIf {
-            it.isNotBlank()
-        }
-    } ?: stringResource(R.string.common_unavailable)
+    val state by diagnosticViewModel.state.collectAsState()
 
-    val deviceName = remember {
-        "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})"
-    }
+    val snapshot = state.snapshot
+    val device = snapshot?.device.availableValue()
+    val integration = snapshot?.integration.availableValue()
+
+    val unavailable = stringResource(R.string.common_unavailable)
+
+    val kernelRelease =
+        integration?.kernelRelease
+            ?: device?.kernelRelease
+            ?: unavailable
+
+    val deviceName = device?.let {
+        "${it.manufacturer} ${it.model} (${it.device})"
+    } ?: unavailable
+
+    val busy = state.isRefreshing || state.isVerifyingRoot
+
+    val root = rootPresentation(
+        integration?.rootAccess,
+        state.isVerifyingRoot
+    )
+
+    val compatibility = compatibilityPresentation(
+        integration?.compatibility,
+        state.isVerifyingRoot
+    )
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -72,14 +97,46 @@ fun DashboardScreen(
 
             KernelCard(
                 kernelRelease = kernelRelease,
-                deviceName = deviceName
+                deviceName = deviceName,
+                root = root,
+                compatibility = compatibility
             )
+
+            OutlinedButton(
+                onClick = diagnosticViewModel::refresh,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    stringResource(
+                        if (state.isVerifyingRoot)
+                            R.string.dashboard_verifying_root
+                        else if (state.isRefreshing)
+                            R.string.dashboard_refreshing
+                        else R.string.dashboard_refresh
+                    )
+                )
+            }
+
+            if (state.hasError) {
+                Text(
+                    text = stringResource(R.string.dashboard_diagnostic_error),
+                    color = MaterialTheme.colorScheme.error,
+                    style = H4nYTypography.Caption
+                )
+            }
 
             PerformanceProfilesSection()
 
-            RootIntegrationSection()
+            RootIntegrationSection(
+                integration = integration,
+                root = root,
+                busy = busy,
+                verifying = state.isVerifyingRoot,
+                onVerifyRoot = diagnosticViewModel::verifyRootAccess
+            )
 
-            SystemOverviewSection()
+            SystemOverviewSection(snapshot)
         }
     }
 }
@@ -124,7 +181,9 @@ private fun DashboardHeader() {
 @Composable
 private fun KernelCard(
     kernelRelease: String,
-    deviceName: String
+    deviceName: String,
+    root: DashboardStatus,
+    compatibility: DashboardStatus
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -162,15 +221,21 @@ private fun KernelCard(
             )
         ) {
             H4nYStatusIndicator(
-                status = H4nYStatus.NOT_VERIFIED,
+                status = root.status,
                 variant = H4nYStatusVariant.CHIP,
-                label = stringResource(R.string.dashboard_root_status)
+                label = stringResource(
+                    R.string.dashboard_root_chip,
+                    root.label
+                )
             )
 
             H4nYStatusIndicator(
-                status = H4nYStatus.NOT_VERIFIED,
+                status = compatibility.status,
                 variant = H4nYStatusVariant.CHIP,
-                label = stringResource(R.string.dashboard_compatibility_status)
+                label = stringResource(
+                    R.string.dashboard_compatibility_chip,
+                    compatibility.label
+                )
             )
         }
     }
@@ -202,17 +267,141 @@ private fun PerformanceProfilesSection() {
     }
 }
 
+private data class DashboardStatus(
+    val status: H4nYStatus,
+    val label: String
+)
+
+private fun <T> DiagnosticResult<T>?.availableValue(): T? =
+    when (this) {
+        is DiagnosticResult.Available -> value
+        else -> null
+    }
+
 @Composable
-private fun RootIntegrationSection() {
-    val labels = listOf(
-        stringResource(R.string.dashboard_root_solution),
-        stringResource(R.string.dashboard_root_access),
-        stringResource(R.string.dashboard_bakasu_manager),
-        stringResource(R.string.dashboard_manager_build),
-        stringResource(R.string.dashboard_susfs_baseline),
-        stringResource(R.string.dashboard_susfs_integration),
-        stringResource(R.string.dashboard_selinux)
-    )
+private fun rootPresentation(
+    state: RootAccessState?,
+    verifying: Boolean
+): DashboardStatus {
+    if (verifying) {
+        return DashboardStatus(
+            H4nYStatus.NOT_VERIFIED,
+            stringResource(R.string.dashboard_verifying_root)
+        )
+    }
+
+    val (status, label) = when (state) {
+        RootAccessState.GRANTED ->
+            H4nYStatus.AVAILABLE to R.string.dashboard_root_granted
+        RootAccessState.DENIED ->
+            H4nYStatus.WARNING to R.string.dashboard_root_denied
+        RootAccessState.UNAVAILABLE ->
+            H4nYStatus.UNAVAILABLE to R.string.common_unavailable
+        RootAccessState.ERROR ->
+            H4nYStatus.WARNING to R.string.dashboard_root_error
+        else ->
+            H4nYStatus.NOT_VERIFIED to R.string.common_not_verified
+    }
+
+    return DashboardStatus(status, stringResource(label))
+}
+
+@Composable
+private fun compatibilityPresentation(
+    state: KernelCompatibility?,
+    verifying: Boolean
+): DashboardStatus {
+    val (status, label) = when (
+        if (verifying) null else state
+    ) {
+        KernelCompatibility.COMPATIBLE ->
+            H4nYStatus.AVAILABLE to R.string.dashboard_compatible
+        KernelCompatibility.PARTIALLY_COMPATIBLE ->
+            H4nYStatus.WARNING to R.string.dashboard_partially_compatible
+        KernelCompatibility.INCOMPATIBLE ->
+            H4nYStatus.UNAVAILABLE to R.string.dashboard_incompatible
+        else ->
+            H4nYStatus.NOT_VERIFIED to R.string.common_not_verified
+    }
+
+    return DashboardStatus(status, stringResource(label))
+}
+
+@Composable
+private fun failureLabel(result: DiagnosticResult<*>?): String {
+    val failure = (result as? DiagnosticResult.Unavailable)?.reason
+    val label = when (failure) {
+        DiagnosticFailure.PERMISSION_DENIED ->
+            R.string.dashboard_permission_denied
+        DiagnosticFailure.UNSUPPORTED ->
+            R.string.dashboard_unsupported
+        DiagnosticFailure.INVALID_DATA ->
+            R.string.dashboard_invalid_data
+        DiagnosticFailure.READ_ERROR ->
+            R.string.dashboard_read_error
+        DiagnosticFailure.NOT_AVAILABLE ->
+            R.string.common_unavailable
+        else ->
+            R.string.common_not_verified
+    }
+    return stringResource(label)
+}
+
+@Composable
+private fun DashboardValueRow(
+    label: String,
+    value: String
+) {
+    H4nYinfoRow(label = label) {
+        Text(
+            text = value,
+            style = H4nYTypography.Body,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun RootIntegrationSection(
+    integration: KernelIntegrationInformation?,
+    root: DashboardStatus,
+    busy: Boolean,
+    verifying: Boolean,
+    onVerifyRoot: () -> Unit
+) {
+    val context = LocalContext.current
+    var managerLaunchFailed by remember { mutableStateOf(false) }
+
+    val metadata = integration?.buildMetadata
+    val managerResult = integration?.manager
+    val manager = managerResult.availableValue()
+    val runtime = integration?.runtime
+    val susfs = runtime?.susfs
+    val selinuxResult = if (verifying) null else integration?.selinux
+
+    val unknown = stringResource(R.string.common_not_verified)
+
+    val susfsLabel = when (susfs?.state) {
+        CapabilityState.VERIFIED ->
+            susfs.version ?: stringResource(R.string.common_available)
+        CapabilityState.UNAVAILABLE ->
+            stringResource(R.string.common_unavailable)
+        CapabilityState.ERROR ->
+            stringResource(R.string.dashboard_read_error)
+        else -> unknown
+    }
+
+    val selinux = selinuxResult.availableValue()
+
+    val selinuxLabel = when (selinux) {
+        SelinuxState.ENFORCING ->
+            stringResource(R.string.dashboard_selinux_enforcing)
+        SelinuxState.PERMISSIVE ->
+            stringResource(R.string.dashboard_selinux_permissive)
+        SelinuxState.DISABLED ->
+            stringResource(R.string.dashboard_selinux_disabled)
+        null -> failureLabel(selinuxResult)
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -228,25 +417,154 @@ private fun RootIntegrationSection() {
             variant = H4nYcardVariant.OUTLINED,
             containerColor = MaterialTheme.colorScheme.background
         ) {
-            labels.forEachIndexed { index, label ->
-                H4nYinfoRow(
-                    label = label,
-                    showDivider = index < labels.lastIndex
-                ) {
-                    H4nYStatusIndicator(
-                        status = H4nYStatus.NOT_VERIFIED,
-                        variant = H4nYStatusVariant.INDICATOR
-                    )
+            DashboardValueRow(
+                stringResource(R.string.dashboard_root_solution),
+                metadata?.rootSolution ?: unknown
+            )
+
+            H4nYinfoRow(
+                label = stringResource(R.string.dashboard_root_access)
+            ) {
+                H4nYStatusIndicator(
+                    status = root.status,
+                    label = root.label
+                )
+            }
+
+            DashboardValueRow(
+                stringResource(R.string.dashboard_bakasu_manager),
+                manager?.versionName ?: failureLabel(managerResult)
+            )
+
+            DashboardValueRow(
+                stringResource(R.string.dashboard_manager_build),
+                manager?.versionCode?.toString() ?: unknown
+            )
+
+            DashboardValueRow(
+                stringResource(R.string.dashboard_susfs_baseline),
+                metadata?.susfsBaseline ?: unknown
+            )
+
+            DashboardValueRow(
+                stringResource(R.string.dashboard_susfs_runtime),
+                susfsLabel
+            )
+
+            H4nYinfoRow(
+                label = stringResource(R.string.dashboard_selinux),
+                showDivider = false
+            ) {
+                H4nYStatusIndicator(
+                    status = when (selinux) {
+                        SelinuxState.ENFORCING -> H4nYStatus.AVAILABLE
+                        SelinuxState.PERMISSIVE,
+                        SelinuxState.DISABLED -> H4nYStatus.WARNING
+                        null -> H4nYStatus.NOT_VERIFIED
+                    },
+                    label = selinuxLabel
+                )
+            }
+        }
+
+        if (metadata != null) {
+            Text(
+                text = stringResource(R.string.dashboard_metadata_note),
+                style = H4nYTypography.Caption,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Text(
+            text = stringResource(R.string.dashboard_root_help),
+            style = H4nYTypography.Caption,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Text(
+            text = stringResource(R.string.dashboard_root_last_check),
+            style = H4nYTypography.Caption,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        OutlinedButton(
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                managerLaunchFailed = false
+                try {
+                    val intent = context.packageManager
+                        .getLaunchIntentForPackage("com.resukisu.resukisu")
+
+                    if (intent == null) {
+                        managerLaunchFailed = true
+                    } else {
+                        context.startActivity(
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                } catch (_: ActivityNotFoundException) {
+                    managerLaunchFailed = true
+                } catch (_: SecurityException) {
+                    managerLaunchFailed = true
                 }
             }
+        ) {
+            Text(stringResource(R.string.dashboard_open_bakasu))
+        }
+
+        Button(
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onVerifyRoot
+        ) {
+            Text(
+                stringResource(
+                    if (integration?.rootAccess == RootAccessState.GRANTED)
+                        R.string.dashboard_recheck_root
+                    else R.string.dashboard_verify_root
+                )
+            )
+        }
+
+        if (managerLaunchFailed) {
+            Text(
+                text = stringResource(R.string.dashboard_bakasu_launch_error),
+                color = MaterialTheme.colorScheme.error,
+                style = H4nYTypography.Caption
+            )
         }
     }
 }
 
+private fun metricValue(value: Double?): H4nYMetricValue =
+    if (value != null && value.isFinite()) {
+        H4nYMetricValue.Numeric(value)
+    } else {
+        H4nYMetricValue.Unavailable
+    }
+
 @Composable
-private fun SystemOverviewSection() {
+private fun SystemOverviewSection(
+    snapshot: DiagnosticSnapshot?
+) {
     val colors = MaterialTheme.colorScheme
     val semanticColors = MaterialTheme.h4nyColors
+
+    val memory = snapshot?.memory.availableValue()
+    val battery = snapshot?.battery.availableValue()
+
+    val ramUsage = memory
+        ?.takeIf {
+            it.totalBytes > 0 &&
+                it.availableBytes in 0L..it.totalBytes
+        }
+        ?.let {
+            (it.totalBytes - it.availableBytes) * 100.0 / it.totalBytes
+        }
+
+    val batteryLevel =
+        battery?.levelPercent?.takeIf { it in 0.0..100.0 }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -258,58 +576,57 @@ private fun SystemOverviewSection() {
             title = stringResource(R.string.dashboard_system_overview)
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(
-                H4nYDimensions.SpacingXSmall
-            )
-        ) {
-            H4nYMetricCard(
-                label = stringResource(R.string.nav_cpu),
-                value = H4nYMetricValue.Unavailable,
-                modifier = Modifier.weight(1f),
-                iconRes = R.drawable.ic_nav_cpu,
-                variant = H4nYMetricCardVariant.COMPACT,
-                accentColor = colors.primary
-            )
+        H4nYResponsiveMetricPair(
+            first = {
+                H4nYMetricCard(
+                    label = stringResource(R.string.nav_cpu),
+                    value = H4nYMetricValue.Unavailable,
+                    modifier = Modifier.fillMaxWidth(),
+                    iconRes = R.drawable.ic_nav_cpu,
+                    variant = H4nYMetricCardVariant.COMPACT,
+                    accentColor = colors.primary
+                )
+            },
+            second = {
+                H4nYMetricCard(
+                    label = stringResource(R.string.dashboard_ram_usage),
+                    value = metricValue(ramUsage),
+                    unit = "%",
+                    modifier = Modifier.fillMaxWidth(),
+                    iconRes = R.drawable.ic_nav_ram,
+                    variant = H4nYMetricCardVariant.COMPACT,
+                    accentColor = colors.primary
+                )
+            }
+        )
 
-            H4nYMetricCard(
-                label = stringResource(R.string.nav_ram),
-                value = H4nYMetricValue.Unavailable,
-                modifier = Modifier.weight(1f),
-                iconRes = R.drawable.ic_nav_ram,
-                variant = H4nYMetricCardVariant.COMPACT,
-                accentColor = colors.primary
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(
-                H4nYDimensions.SpacingXSmall
-            )
-        ) {
-            H4nYMetricCard(
-                label = stringResource(R.string.nav_battery),
-                value = H4nYMetricValue.Unavailable,
-                modifier = Modifier.weight(1f),
-                iconRes = R.drawable.ic_nav_battery,
-                variant = H4nYMetricCardVariant.COMPACT,
-                accentColor = semanticColors.success
-            )
-
-            H4nYMetricCard(
-                label = stringResource(R.string.common_temperature),
-                value = H4nYMetricValue.Unavailable,
-                modifier = Modifier.weight(1f),
-                iconRes = R.drawable.ic_metric_temperature,
-                variant = H4nYMetricCardVariant.COMPACT,
-                accentColor = semanticColors.performanceProfile
-            )
-        }
+        H4nYResponsiveMetricPair(
+            first = {
+                H4nYMetricCard(
+                    label = stringResource(R.string.nav_battery),
+                    value = metricValue(batteryLevel),
+                    unit = "%",
+                    modifier = Modifier.fillMaxWidth(),
+                    iconRes = R.drawable.ic_nav_battery,
+                    variant = H4nYMetricCardVariant.COMPACT,
+                    accentColor = semanticColors.success
+                )
+            },
+            second = {
+                H4nYMetricCard(
+                    label = stringResource(R.string.dashboard_battery_temperature),
+                    value = metricValue(battery?.temperatureCelsius),
+                    unit = "°C",
+                    modifier = Modifier.fillMaxWidth(),
+                    iconRes = R.drawable.ic_metric_temperature,
+                    variant = H4nYMetricCardVariant.COMPACT,
+                    accentColor = semanticColors.performanceProfile
+                )
+            }
+        )
 
         Text(
-            text = stringResource(R.string.monitoring_disconnected),
+            text = stringResource(R.string.dashboard_snapshot_note),
             style = H4nYTypography.Caption,
             color = colors.onSurfaceVariant
         )

@@ -198,4 +198,35 @@
         <item quantity="other">%d valid samples</item>
     </plurals>
 
+
+    <string name="dashboard_refresh">Refresh diagnostics</string>
+    <string name="dashboard_refreshing">Refreshing diagnostics…</string>
+    <string name="dashboard_verifying_root">Verifying root…</string>
+    <string name="dashboard_diagnostic_error">Diagnostic refresh failed. Please try again.</string>
+    <string name="dashboard_root_granted">Granted</string>
+    <string name="dashboard_root_denied">Denied</string>
+    <string name="dashboard_root_error">Verification failed</string>
+    <string name="dashboard_root_chip">Root: %1$s</string>
+    <string name="dashboard_compatibility_chip">Compatibility: %1$s</string>
+    <string name="dashboard_compatible">Compatible</string>
+    <string name="dashboard_partially_compatible">Partially compatible</string>
+    <string name="dashboard_incompatible">Incompatible</string>
+    <string name="dashboard_permission_denied">Permission denied</string>
+    <string name="dashboard_unsupported">Unsupported</string>
+    <string name="dashboard_invalid_data">Invalid data</string>
+    <string name="dashboard_read_error">Read error</string>
+    <string name="dashboard_susfs_runtime">SUSFS runtime</string>
+    <string name="dashboard_selinux_enforcing">Enforcing</string>
+    <string name="dashboard_selinux_permissive">Permissive</string>
+    <string name="dashboard_selinux_disabled">Disabled</string>
+    <string name="dashboard_metadata_note">Build metadata does not confirm runtime availability.</string>
+    <string name="dashboard_root_help">Root access is checked automatically at startup. If necessary, grant access in BakaSU Manager and verify again.</string>
+    <string name="dashboard_root_last_check">Root verification results reflect the latest check.</string>
+    <string name="dashboard_open_bakasu">Open BakaSU Manager</string>
+    <string name="dashboard_verify_root">Verify root access</string>
+    <string name="dashboard_recheck_root">Recheck root access</string>
+    <string name="dashboard_bakasu_launch_error">BakaSU Manager could not be opened.</string>
+    <string name="dashboard_ram_usage">RAM usage</string>
+    <string name="dashboard_battery_temperature">Battery temperature</string>
+    <string name="dashboard_snapshot_note">Values reflect the latest diagnostic refresh. CPU monitoring is not connected yet.</string>
 </resources>

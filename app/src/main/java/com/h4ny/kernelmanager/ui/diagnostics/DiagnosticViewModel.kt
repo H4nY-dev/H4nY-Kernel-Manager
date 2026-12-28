@@ -38,6 +38,10 @@ class DiagnosticViewModel(
     private var runtime =
         RuntimeIntegrationInformation()
 
+    init {
+        verifyRootAccess()
+    }
+
     fun refresh() {
         runDiagnostics(verifyRoot = false)
     }

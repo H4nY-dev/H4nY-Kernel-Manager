@@ -1,5 +1,6 @@
 package com.h4ny.kernelmanager
 
+import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
 import androidx.compose.ui.res.stringResource
 import com.h4ny.kernelmanager.ui.localization.H4nYLocalization
 
@@ -19,6 +20,7 @@ import com.h4ny.kernelmanager.ui.theme.ThemeViewModel
 class MainActivity : ComponentActivity() {
 
     private val themeViewModel: ThemeViewModel by viewModels()
+    private val diagnosticViewModel: DiagnosticViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +62,7 @@ class MainActivity : ComponentActivity() {
                     themeMode = themeMode
                 ) {
                     H4nYAppScaffold(
+                        diagnosticViewModel = diagnosticViewModel,
                         themeMode = themeMode,
                         isSaving = isSaving,
                         error = error?.let { stringResource(it) },

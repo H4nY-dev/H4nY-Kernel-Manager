@@ -1,5 +1,6 @@
 package com.h4ny.kernelmanager.ui.navigation
 
+import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -14,6 +15,7 @@ import com.h4ny.kernelmanager.ui.components.H4nYBottomNavigationBar
 
 @Composable
 fun H4nYAppScaffold(
+    diagnosticViewModel: DiagnosticViewModel,
     themeMode: ThemeMode,
     isSaving: Boolean,
     error: String?,
@@ -58,6 +60,7 @@ fun H4nYAppScaffold(
         }
     ) { innerPadding ->
         H4nYNavHost(
+            diagnosticViewModel = diagnosticViewModel,
             navController = navController,
             themeMode = themeMode,
             isSaving = isSaving,

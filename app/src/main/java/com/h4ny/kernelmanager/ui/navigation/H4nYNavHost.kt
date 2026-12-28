@@ -1,5 +1,6 @@
 package com.h4ny.kernelmanager.ui.navigation
 
+import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -14,6 +15,7 @@ import com.h4ny.kernelmanager.ui.screens.SettingsScreen
 
 @Composable
 fun H4nYNavHost(
+    diagnosticViewModel: DiagnosticViewModel,
     navController: NavHostController,
     themeMode: ThemeMode,
     isSaving: Boolean,
@@ -30,7 +32,7 @@ fun H4nYNavHost(
         composable(
             route = NavigationDestination.DASHBOARD.route
         ) {
-            DashboardScreen()
+            DashboardScreen(diagnosticViewModel = diagnosticViewModel)
         }
 
         composable(

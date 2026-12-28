@@ -180,4 +180,35 @@
         <item quantity="other">%d platných vzorků</item>
     </plurals>
 
+
+    <string name="dashboard_refresh">Obnovit diagnostiku</string>
+    <string name="dashboard_refreshing">Obnovování diagnostiky…</string>
+    <string name="dashboard_verifying_root">Ověřování rootu…</string>
+    <string name="dashboard_diagnostic_error">Obnovení diagnostiky se nezdařilo. Zkus to znovu.</string>
+    <string name="dashboard_root_granted">Povolen</string>
+    <string name="dashboard_root_denied">Zamítnut</string>
+    <string name="dashboard_root_error">Ověření se nezdařilo</string>
+    <string name="dashboard_root_chip">Root: %1$s</string>
+    <string name="dashboard_compatibility_chip">Kompatibilita: %1$s</string>
+    <string name="dashboard_compatible">Kompatibilní</string>
+    <string name="dashboard_partially_compatible">Částečně kompatibilní</string>
+    <string name="dashboard_incompatible">Nekompatibilní</string>
+    <string name="dashboard_permission_denied">Přístup zamítnut</string>
+    <string name="dashboard_unsupported">Nepodporováno</string>
+    <string name="dashboard_invalid_data">Neplatná data</string>
+    <string name="dashboard_read_error">Chyba čtení</string>
+    <string name="dashboard_susfs_runtime">SUSFS runtime</string>
+    <string name="dashboard_selinux_enforcing">Enforcing</string>
+    <string name="dashboard_selinux_permissive">Permissive</string>
+    <string name="dashboard_selinux_disabled">Vypnutý</string>
+    <string name="dashboard_metadata_note">Údaje o sestavení nepotvrzují dostupnost za běhu.</string>
+    <string name="dashboard_root_help">Přístup root se ověřuje automaticky při spuštění. V případě potřeby jej povol v BakaSU Manageru a ověř znovu.</string>
+    <string name="dashboard_root_last_check">Výsledky ověření rootu odpovídají poslední kontrole.</string>
+    <string name="dashboard_open_bakasu">Otevřít BakaSU Manager</string>
+    <string name="dashboard_verify_root">Ověřit root přístup</string>
+    <string name="dashboard_recheck_root">Znovu ověřit root přístup</string>
+    <string name="dashboard_bakasu_launch_error">BakaSU Manager se nepodařilo otevřít.</string>
+    <string name="dashboard_ram_usage">Využití RAM</string>
+    <string name="dashboard_battery_temperature">Teplota baterie</string>
+    <string name="dashboard_snapshot_note">Hodnoty odpovídají poslednímu obnovení diagnostiky. Monitorování CPU zatím není připojeno.</string>
 </resources>
