@@ -580,7 +580,8 @@ private fun SystemOverviewSection(
             first = {
                 H4nYMetricCard(
                     label = stringResource(R.string.nav_cpu),
-                    value = H4nYMetricValue.Unavailable,
+                    value = metricValue(snapshot?.cpu?.totalUsagePercent),
+                    unit = "%",
                     modifier = Modifier.fillMaxWidth(),
                     iconRes = R.drawable.ic_nav_cpu,
                     variant = H4nYMetricCardVariant.COMPACT,

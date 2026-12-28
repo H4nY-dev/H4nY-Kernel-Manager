@@ -46,7 +46,7 @@ class DiagnosticViewModel(
         runDiagnostics(verifyRoot = false)
     }
 
-    // Called only from an explicit user action.
+    // Startup verification or explicit user recheck.
     fun verifyRootAccess() {
         runDiagnostics(verifyRoot = true)
     }

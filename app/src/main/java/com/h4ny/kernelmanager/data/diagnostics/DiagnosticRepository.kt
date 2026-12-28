@@ -7,6 +7,7 @@ data class DiagnosticSnapshot(
     val memory: DiagnosticResult<MemoryInformation>,
     val battery: DiagnosticResult<BatteryInformation>,
     val cpuOnline: DiagnosticResult<String>,
+    val cpu: CpuInformation,
     val integration:
         DiagnosticResult<KernelIntegrationInformation>
 )
@@ -24,6 +25,9 @@ class DiagnosticRepository(context: Context) {
 
     private val rootSource =
         RootDiagnosticSource()
+
+    private val cpuSource =
+        CpuDiagnosticSource(kernelReader, rootSource)
 
     suspend fun snapshot(
         runtime: RuntimeIntegrationInformation =
@@ -59,11 +63,14 @@ class DiagnosticRepository(context: Context) {
             memory = androidSource.memory(),
             battery = androidSource.battery(),
             cpuOnline = kernelReader.read(KernelNode.CPU_ONLINE),
+            cpu = cpuSource.snapshot(
+                allowRoot = runtime.rootAccess == RootAccessState.GRANTED
+            ),
             integration = integration
         )
     }
 
-    // Explicit user action only.
+    // Startup verification or explicit user recheck.
     suspend fun verifyRuntimeIntegration():
         RuntimeIntegrationInformation {
 

@@ -37,7 +37,7 @@
     <string name="monitoring_disconnected">Live monitoring not connected</string>
     <string name="configuration_unavailable">Configuration controls unavailable</string>
     <string name="diagnostics_disconnected">Read-only diagnostics not connected</string>
-    <string name="cpu_subtitle">Processor monitoring &amp; configuration</string>
+    <string name="cpu_subtitle">Processor diagnostics</string>
     <string name="cpu_overview">CPU Overview</string>
     <string name="cpu_description">Processor information and utilization</string>
     <string name="cpu_usage">CPU Usage</string>
@@ -49,9 +49,9 @@
     <string name="cpu_history_empty">CPU usage history will appear once monitoring is connected.</string>
     <string name="cpu_clusters">CPU Clusters</string>
     <string name="cpu_processor">Processor</string>
-    <string name="cpu_architecture">Architecture</string>
+    <string name="cpu_architecture">CPU ABI</string>
     <string name="cpu_online_cores">Online cores</string>
-    <string name="cpu_policies">CPU policies</string>
+    <string name="cpu_policies">CPU frequency policies</string>
     <string name="cpu_cluster_frequencies">Cluster frequencies</string>
     <string name="cpu_topology_missing">CPU topology not detected</string>
     <string name="cpu_frequency_governor">Frequency &amp; Governor</string>
@@ -228,5 +228,25 @@
     <string name="dashboard_bakasu_launch_error">BakaSU Manager could not be opened.</string>
     <string name="dashboard_ram_usage">RAM usage</string>
     <string name="dashboard_battery_temperature">Battery temperature</string>
-    <string name="dashboard_snapshot_note">Values reflect the latest diagnostic refresh. CPU monitoring is not connected yet.</string>
+    <string name="dashboard_snapshot_note">Values reflect the latest refresh. Continuous monitoring is not active.</string>
+
+    <string name="cpu_highest_current_frequency">Highest current frequency</string>
+    <string name="cpu_sensor_maximum">Maximum of available CPU sensors</string>
+    <string name="cpu_refreshing">Refreshing diagnostics…</string>
+    <string name="cpu_refresh">Refresh diagnostics</string>
+    <string name="cpu_read_error">Diagnostic read failed</string>
+    <string name="cpu_snapshot_status">Latest diagnostic snapshot</string>
+    <string name="cpu_snapshot_note">Values reflect the latest refresh. Continuous monitoring is not active.</string>
+    <string name="cpu_core_online">Online</string>
+    <string name="cpu_core_offline">Offline</string>
+    <string name="cpu_ungrouped_cores">Ungrouped CPU cores</string>
+    <string name="cpu_available_frequencies">Available frequencies</string>
+    <string name="cpu_idle_usage">Idle state entries</string>
+    <string name="cpu_total_transitions">Frequency transitions</string>
+    <string name="cpu_time_in_state">Time in state (kernel ticks)</string>
+
+    <string name="cpu_cluster_title">CPU Cluster %1$d · policy%2$d</string>
+    <string name="cpu_idle_expand">CPU %1$d · Show idle states</string>
+    <string name="cpu_idle_collapse">CPU %1$d · Hide idle states</string>
+    <string name="cpu_thermal_sensors">CPU thermal sensors</string>
 </resources>

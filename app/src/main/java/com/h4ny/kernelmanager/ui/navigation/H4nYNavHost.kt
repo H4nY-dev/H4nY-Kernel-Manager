@@ -38,7 +38,7 @@ fun H4nYNavHost(
         composable(
             route = NavigationDestination.CPU.route
         ) {
-            CpuScreen()
+            CpuScreen(diagnosticViewModel = diagnosticViewModel)
         }
 
         composable(

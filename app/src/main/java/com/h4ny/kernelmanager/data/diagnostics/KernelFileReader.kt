@@ -32,10 +32,16 @@ class KernelFileReader {
 
     suspend fun read(
         node: KernelNode
+    ): DiagnosticResult<String> =
+        readPath(node.path, node.source)
+
+    internal suspend fun readPath(
+        path: String,
+        source: DiagnosticSource
     ): DiagnosticResult<String> = withContext(Dispatchers.IO) {
         try {
             val fd = Os.open(
-                node.path,
+                path,
                 OsConstants.O_RDONLY or OsConstants.O_CLOEXEC,
                 0
             )
@@ -68,12 +74,12 @@ class KernelFileReader {
             if (text.isEmpty()) {
                 DiagnosticResult.Unavailable(
                     DiagnosticFailure.INVALID_DATA,
-                    node.source
+                    source
                 )
             } else {
                 DiagnosticResult.Available(
                     text,
-                    node.source,
+                    source,
                     SystemClock.elapsedRealtime()
                 )
             }
@@ -90,16 +96,16 @@ class KernelFileReader {
                 else -> DiagnosticFailure.READ_ERROR
             }
 
-            DiagnosticResult.Unavailable(reason, node.source)
+            DiagnosticResult.Unavailable(reason, source)
         } catch (error: SecurityException) {
             DiagnosticResult.Unavailable(
                 DiagnosticFailure.PERMISSION_DENIED,
-                node.source
+                source
             )
         } catch (error: IOException) {
             DiagnosticResult.Unavailable(
                 DiagnosticFailure.READ_ERROR,
-                node.source
+                source
             )
         }
     }
