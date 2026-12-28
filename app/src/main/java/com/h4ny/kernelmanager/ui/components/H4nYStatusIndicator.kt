@@ -1,5 +1,6 @@
 package com.h4ny.kernelmanager.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -30,23 +31,23 @@ import com.h4ny.kernelmanager.ui.theme.h4nyColors
  * Presentation only: does not detect diagnostic states.
  */
 enum class H4nYStatus(
-    val defaultLabel: String,
+    val defaultLabelRes: Int,
     @param:DrawableRes val defaultIconRes: Int
 ) {
     AVAILABLE(
-        "Available",
+        R.string.common_available,
         R.drawable.ic_status_available
     ),
     WARNING(
-        "Warning",
+        R.string.common_warning,
         R.drawable.ic_status_warning
     ),
     UNAVAILABLE(
-        "Unavailable",
+        R.string.common_unavailable,
         R.drawable.ic_status_unavailable
     ),
     NOT_VERIFIED(
-        "Not verified",
+        R.string.common_not_verified,
         R.drawable.ic_status_unknown
     )
 }
@@ -61,7 +62,7 @@ fun H4nYStatusIndicator(
     status: H4nYStatus,
     modifier: Modifier = Modifier,
     variant: H4nYStatusVariant = H4nYStatusVariant.INDICATOR,
-    label: String = status.defaultLabel,
+    label: String = stringResource(status.defaultLabelRes),
     showIcon: Boolean = true,
     @DrawableRes iconRes: Int = status.defaultIconRes
 ) {

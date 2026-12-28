@@ -1,5 +1,8 @@
 package com.h4ny.kernelmanager.ui.theme
 
+import com.h4ny.kernelmanager.R
+import com.h4ny.kernelmanager.data.model.LanguageMode
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,14 +30,21 @@ class ThemeViewModel(
             initialValue = null
         )
 
+    val languageMode: StateFlow<LanguageMode?> =
+        repository.languageMode.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = null
+        )
+
     private val _isSaving = MutableStateFlow(false)
 
     val isSaving: StateFlow<Boolean> =
         _isSaving.asStateFlow()
 
-    private val _error = MutableStateFlow<String?>(null)
+    private val _error = MutableStateFlow<Int?>(null)
 
-    val error: StateFlow<String?> =
+    val error: StateFlow<Int?> =
         _error.asStateFlow()
 
     fun setThemeMode(mode: ThemeMode) {
@@ -53,7 +63,30 @@ class ThemeViewModel(
             try {
                 repository.setThemeMode(mode)
             } catch (exception: IOException) {
-                _error.value = "Unable to save theme preference."
+                _error.value = R.string.settings_theme_save_error
+            } finally {
+                _isSaving.value = false
+            }
+        }
+    }
+
+    fun setLanguageMode(mode: LanguageMode) {
+        if (
+            _isSaving.value ||
+            languageMode.value == null ||
+            languageMode.value == mode
+        ) {
+            return
+        }
+
+        _isSaving.value = true
+        _error.value = null
+
+        viewModelScope.launch {
+            try {
+                repository.setLanguageMode(mode)
+            } catch (exception: IOException) {
+                _error.value = R.string.settings_language_save_error
             } finally {
                 _isSaving.value = false
             }

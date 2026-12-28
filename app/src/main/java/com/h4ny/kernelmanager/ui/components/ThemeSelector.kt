@@ -1,5 +1,7 @@
 package com.h4ny.kernelmanager.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.h4ny.kernelmanager.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -21,8 +23,8 @@ import com.h4ny.kernelmanager.ui.theme.H4nYShapes
 
 private data class ThemeOption(
     val mode: ThemeMode,
-    val title: String,
-    val description: String,
+    val titleRes: Int,
+    val descriptionRes: Int,
     val background: Color,
     val surface: Color,
     val accent: Color
@@ -31,32 +33,32 @@ private data class ThemeOption(
 private val themeOptions = listOf(
     ThemeOption(
         ThemeMode.PURE_BLACK,
-        "Pure Black",
-        "True black - Default",
+        R.string.theme_pure_black,
+        R.string.theme_pure_black_description,
         Color(0xFF000000),
         Color(0xFF101010),
         Color(0xFF00D9FF)
     ),
     ThemeOption(
         ThemeMode.DARK,
-        "Dark",
-        "Dark appearance",
+        R.string.theme_dark,
+        R.string.theme_dark_description,
         Color(0xFF121212),
         Color(0xFF242424),
         Color(0xFF00D9FF)
     ),
     ThemeOption(
         ThemeMode.WHITE,
-        "White",
-        "Light appearance",
+        R.string.theme_white,
+        R.string.theme_white_description,
         Color(0xFFFFFFFF),
         Color(0xFFF2F4F6),
         Color(0xFF00758A)
     ),
     ThemeOption(
         ThemeMode.SYSTEM,
-        "System",
-        "Follow Android",
+        R.string.theme_system,
+        R.string.theme_system_description,
         Color(0xFF242424),
         Color(0xFF404040),
         Color(0xFF00D9FF)
@@ -167,7 +169,7 @@ private fun ThemeOptionCard(
             )
         ) {
             Text(
-                text = option.title,
+                text = stringResource(option.titleRes),
                 style = MaterialTheme.typography.titleSmall,
                 color = colors.onSurface,
                 modifier = Modifier.weight(1f)
@@ -181,7 +183,7 @@ private fun ThemeOptionCard(
         }
 
         Text(
-            text = option.description,
+            text = stringResource(option.descriptionRes),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center

@@ -1,28 +1,30 @@
 package com.h4ny.kernelmanager.ui.navigation
 
+import com.h4ny.kernelmanager.R
+
 enum class NavigationDestination(
     val route: String,
-    val title: String
+    val titleRes: Int
 ) {
     DASHBOARD(
         route = "dashboard",
-        title = "Dashboard"
+        titleRes = R.string.nav_dashboard
     ),
     CPU(
         route = "cpu",
-        title = "CPU"
+        titleRes = R.string.nav_cpu
     ),
     RAM(
         route = "ram",
-        title = "RAM"
+        titleRes = R.string.nav_ram
     ),
     BATTERY(
         route = "battery",
-        title = "Battery"
+        titleRes = R.string.nav_battery
     ),
     SETTINGS(
         route = "settings",
-        title = "Settings"
+        titleRes = R.string.nav_settings
     );
 
     companion object {

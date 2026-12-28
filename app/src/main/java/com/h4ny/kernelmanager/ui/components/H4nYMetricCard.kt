@@ -1,5 +1,8 @@
 package com.h4ny.kernelmanager.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.h4ny.kernelmanager.R
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -122,7 +125,7 @@ fun H4nYMetricCard(
             unit?.takeIf { it.isNotBlank() }
         ).joinToString(" ")
     } else {
-        "N/A"
+        stringResource(R.string.common_na)
     }
 
     val resolvedAccent = if (available) {
@@ -277,7 +280,7 @@ fun H4nYMetricCard(
             )
         } else if (!available) {
             Text(
-                text = "Not available",
+                text = stringResource(R.string.common_not_available),
                 style = H4nYTypography.Caption,
                 color = semanticColors.unknown
             )
@@ -450,10 +453,13 @@ private fun AdaptiveNumericMetric(
     }
 }
 
+@Composable
 private fun formatMetricNumber(
     value: Double
 ): String {
-    return NumberFormat.getNumberInstance().apply {
+    return NumberFormat.getNumberInstance(
+            LocalConfiguration.current.locales[0]
+        ).apply {
         maximumFractionDigits = 2
         minimumFractionDigits = 0
     }.format(value)

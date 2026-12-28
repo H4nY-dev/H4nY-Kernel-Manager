@@ -1,6 +1,201 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">H4nY Kernel Manager</string>
-    <string name="developer_name">H4nY_dev</string>
+    <string name="app_name" translatable="false">H4nY Kernel Manager</string>
+    <string name="developer_name" translatable="false">H4nY_dev</string>
     <string name="launcher_name" translatable="false">H4nY KM</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_cpu" translatable="false">CPU</string>
+    <string name="nav_ram" translatable="false">RAM</string>
+    <string name="nav_battery">Battery</string>
+    <string name="nav_settings">Settings</string>
+    <string name="common_kernel">Kernel</string>
+    <string name="common_temperature">Temperature</string>
+    <string name="common_unavailable">Unavailable</string>
+    <string name="common_unknown">Unknown</string>
+    <string name="common_na">N/A</string>
+    <string name="common_not_available">Not available</string>
+    <string name="common_active">Active</string>
+    <string name="common_inactive">Inactive</string>
+    <string name="common_available">Available</string>
+    <string name="common_warning">Warning</string>
+    <string name="common_not_verified">Not verified</string>
+    <string name="common_ok" translatable="false">OK</string>
+    <string name="dashboard_subtitle">v0.1-alpha · Dashboard</string>
+    <string name="dashboard_root_status">ROOT NOT VERIFIED</string>
+    <string name="dashboard_compatibility_status">COMPATIBILITY NOT VERIFIED</string>
+    <string name="dashboard_profiles">Performance Profiles</string>
+    <string name="dashboard_profiles_unavailable">Profile controls unavailable</string>
+    <string name="dashboard_root_solution">Root solution</string>
+    <string name="dashboard_root_access">Root access</string>
+    <string name="dashboard_bakasu_manager" translatable="false">BakaSU Manager</string>
+    <string name="dashboard_manager_build">Manager build</string>
+    <string name="dashboard_susfs_baseline">SUSFS baseline</string>
+    <string name="dashboard_susfs_integration">SUSFS integration</string>
+    <string name="dashboard_selinux" translatable="false">SELinux</string>
+    <string name="dashboard_root_integration">Root &amp; Kernel Integration</string>
+    <string name="dashboard_system_overview">System Overview</string>
+    <string name="monitoring_disconnected">Live monitoring not connected</string>
+    <string name="configuration_unavailable">Configuration controls unavailable</string>
+    <string name="diagnostics_disconnected">Read-only diagnostics not connected</string>
+    <string name="cpu_subtitle">Processor monitoring &amp; configuration</string>
+    <string name="cpu_overview">CPU Overview</string>
+    <string name="cpu_description">Processor information and utilization</string>
+    <string name="cpu_usage">CPU Usage</string>
+    <string name="cpu_frequency">CPU Frequency</string>
+    <string name="cpu_temperature">CPU Temperature</string>
+    <string name="cpu_temperature_row">CPU temperature</string>
+    <string name="cpu_usage_history">CPU Usage History</string>
+    <string name="cpu_utilization">Processor utilization</string>
+    <string name="cpu_history_empty">CPU usage history will appear once monitoring is connected.</string>
+    <string name="cpu_clusters">CPU Clusters</string>
+    <string name="cpu_processor">Processor</string>
+    <string name="cpu_architecture">Architecture</string>
+    <string name="cpu_online_cores">Online cores</string>
+    <string name="cpu_policies">CPU policies</string>
+    <string name="cpu_cluster_frequencies">Cluster frequencies</string>
+    <string name="cpu_topology_missing">CPU topology not detected</string>
+    <string name="cpu_frequency_governor">Frequency &amp; Governor</string>
+    <string name="cpu_scaling_driver">Scaling driver</string>
+    <string name="cpu_current_governor">Current governor</string>
+    <string name="cpu_min_frequency">Minimum frequency</string>
+    <string name="cpu_max_frequency">Maximum frequency</string>
+    <string name="cpu_available_governors">Available governors</string>
+    <string name="cpu_statistics">CPU Statistics</string>
+    <string name="cpu_statistics_description">Time in state / Frequency transitions</string>
+    <string name="cpu_statistics_disconnected">Statistics not connected</string>
+    <string name="cpu_no_statistics">No statistics available</string>
+    <string name="cpu_statistics_empty">CPU statistics are not connected yet.</string>
+    <string name="cpu_thermal_idle">Thermal &amp; Idle</string>
+    <string name="thermal_status">Thermal status</string>
+    <string name="cpu_idle_states">Idle states</string>
+    <string name="cpu_idle_residency">Idle residency</string>
+    <string name="cpu_temperature_history">Temperature History</string>
+    <string name="cpu_thermal_monitoring">CPU thermal monitoring</string>
+    <string name="cpu_temperature_empty">Temperature history will appear once monitoring is connected.</string>
+    <string name="ram_subtitle">Memory monitoring &amp; management</string>
+    <string name="ram_overview">Memory Overview</string>
+    <string name="ram_description">Total / Used / Available / Cached memory</string>
+    <string name="ram_usage">RAM Usage</string>
+    <string name="ram_total">Total RAM</string>
+    <string name="ram_used">Used RAM</string>
+    <string name="ram_available">Available RAM</string>
+    <string name="ram_cached">Cached RAM</string>
+    <string name="ram_history">Memory Usage History</string>
+    <string name="ram_utilization">RAM utilization</string>
+    <string name="ram_history_empty">Memory history will appear once monitoring is connected.</string>
+    <string name="ram_zram" translatable="false">ZRAM</string>
+    <string name="ram_compression_algorithm">Compression algorithm</string>
+    <string name="ram_disk_size">Disk size</string>
+    <string name="ram_original_size">Original data size</string>
+    <string name="ram_compressed_size">Compressed data size</string>
+    <string name="ram_memory_consumption">Memory consumption</string>
+    <string name="ram_compression_ratio">Compression ratio</string>
+    <string name="ram_zram_disconnected">ZRAM diagnostics not connected</string>
+    <string name="ram_swap" translatable="false">Swap</string>
+    <string name="ram_swap_description">Total / Used / Free swap</string>
+    <string name="ram_swap_disconnected">Swap diagnostics not connected</string>
+    <string name="ram_swap_usage">Swap Usage</string>
+    <string name="ram_parameters">Memory Parameters</string>
+    <string name="ram_swappiness" translatable="false">Swappiness</string>
+    <string name="ram_vfs_pressure">VFS cache pressure</string>
+    <string name="ram_dirty_ratio">Dirty ratio</string>
+    <string name="ram_dirty_background_ratio">Dirty background ratio</string>
+    <string name="battery_subtitle">Battery monitoring &amp; power management</string>
+    <string name="battery_overview">Battery Overview</string>
+    <string name="battery_description">Level / Temperature / Voltage / Current / Health</string>
+    <string name="battery_disconnected">Battery monitoring not connected</string>
+    <string name="battery_level">Battery Level</string>
+    <string name="battery_voltage">Voltage</string>
+    <string name="battery_current">Current</string>
+    <string name="battery_health">Health</string>
+    <string name="battery_charging">Charging Information</string>
+    <string name="battery_power_source">Power source</string>
+    <string name="battery_charging_status">Charging status</string>
+    <string name="battery_charge_counter">Charge counter</string>
+    <string name="battery_technology">Battery technology</string>
+    <string name="battery_charging_disconnected">Charging diagnostics not connected</string>
+    <string name="battery_history">Battery Level History</string>
+    <string name="battery_monitoring">Battery monitoring</string>
+    <string name="battery_no_history">No power history available</string>
+    <string name="battery_history_empty">Battery history will appear here once monitoring is connected.</string>
+    <string name="battery_sleep">Sleep &amp; Suspend</string>
+    <string name="battery_uptime">Uptime</string>
+    <string name="battery_awake_time">Awake time</string>
+    <string name="battery_deep_sleep">Deep sleep</string>
+    <string name="battery_suspend_statistics">Suspend statistics</string>
+    <string name="battery_sleep_disconnected">Sleep diagnostics not connected</string>
+    <string name="battery_thermal_management">Thermal Management</string>
+    <string name="battery_thermal_zones">Thermal zones</string>
+    <string name="battery_cooling_devices">Cooling devices</string>
+    <string name="settings_subtitle">Application preferences &amp; information</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Application theme</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_about">About</string>
+    <string name="settings_alpha">Alpha</string>
+    <string name="settings_beta" translatable="false">Beta</string>
+    <string name="settings_rc">Release Candidate</string>
+    <string name="settings_stable">Stable</string>
+    <string name="settings_designed_for">Designed for Redmi 7.</string>
+    <string name="settings_developer">Developer</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_release_channel">Release channel</string>
+    <string name="settings_target_device">Target device</string>
+    <string name="settings_project_type">Project type</string>
+    <string name="settings_open_source">Open-source (planned)</string>
+    <string name="settings_precision">Built with precision.</string>
+    <string name="settings_passion">Developed with passion.</string>
+    <string name="settings_error">Settings error</string>
+    <string name="settings_theme_save_error">Unable to save theme preference.</string>
+    <string name="settings_language_save_error">Unable to save language preference.</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_czech" translatable="false">Čeština</string>
+    <string name="brand_short" translatable="false">H4nY</string>
+    <string name="brand_product" translatable="false">Kernel Manager</string>
+    <string name="brand_target" translatable="false">Redmi 7</string>
+    <string name="theme_pure_black">Pure Black</string>
+    <string name="theme_pure_black_description">True black - Default</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dark_description">Dark appearance</string>
+    <string name="theme_white">White</string>
+    <string name="theme_white_description">Light appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_system_description">Follow Android</string>
+    <string name="profile_battery">Battery</string>
+    <string name="profile_balanced">Balanced</string>
+    <string name="profile_performance">Performance</string>
+    <string name="empty_no_data">No data available</string>
+    <string name="empty_monitoring">Monitoring data is not available yet.</string>
+    <string name="empty_root_required">Root access required</string>
+    <string name="empty_root_description">Root authorization is required to read these kernel parameters.</string>
+    <string name="empty_unsupported">Feature unavailable</string>
+    <string name="empty_unsupported_description">This feature is not supported by the current kernel.</string>
+    <string name="empty_read_error">Unable to read data</string>
+    <string name="empty_read_error_description">An error occurred while reading system information.</string>
+    <string name="gauge_below_minimum">Value below minimum</string>
+    <string name="gauge_above_maximum">Value above maximum</string>
+    <string name="gauge_measurement_missing">Measurement not available</string>
+    <string name="chart_no_history">No history available</string>
+    <string name="chart_latest_sample">Latest sample</string>
+    <string name="chart_invalid_range">Invalid chart range</string>
+    <string name="chart_invalid_range_description">The chart maximum must exceed its minimum.</string>
+    <string name="chart_selected_outside">Selected value outside chart range</string>
+    <string name="chart_outside_range">Value outside chart range</string>
+    <string name="chart_previous_sample">Previous sample</string>
+    <string name="chart_next_sample">Next sample</string>
+    <string name="chart_latest">Latest</string>
+    <string name="chart_minimum" translatable="false">Minimum</string>
+    <string name="chart_average">Average</string>
+    <string name="chart_maximum" translatable="false">Maximum</string>
+
+    <string name="chart_time_subsecond">&lt; 1 s ago</string>
+    <string name="chart_time_seconds">%1$d s ago</string>
+    <string name="chart_time_minutes">%1$dm %2$ds ago</string>
+    <string name="chart_time_hours">%1$dh %2$dm ago</string>
+
+    <plurals name="chart_valid_samples">
+        <item quantity="one">%d valid sample</item>
+        <item quantity="other">%d valid samples</item>
+    </plurals>
+
 </resources>

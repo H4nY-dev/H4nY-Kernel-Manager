@@ -20,6 +20,10 @@ import androidx.compose.ui.unit.dp
 import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
 import com.h4ny.kernelmanager.ui.theme.H4nYTypography
 import com.h4ny.kernelmanager.ui.theme.h4nyColors
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.h4ny.kernelmanager.R
 import java.text.NumberFormat
 import kotlin.math.abs
 
@@ -50,9 +54,9 @@ fun H4nYLineChart(
     showStatistics: Boolean = true,
     showLatestPoint: Boolean = true,
     interactive: Boolean = true,
-    emptyTitle: String = "No history available",
+    emptyTitle: String = stringResource(R.string.chart_no_history),
     emptyDescription: String =
-        "Monitoring data is not available yet."
+        stringResource(R.string.empty_monitoring)
 ) {
     val colors = MaterialTheme.colorScheme
     val semanticColors = MaterialTheme.h4nyColors
@@ -136,7 +140,7 @@ fun H4nYLineChart(
             latest = prepared.last().timestampMillis
         )
     } else {
-        "Latest sample"
+        stringResource(R.string.chart_latest_sample)
     }
 
     LaunchedEffect(prepared, interactive) {
@@ -194,12 +198,12 @@ fun H4nYLineChart(
                     H4nYEmptyStateType.NO_DATA
                 },
                 title = if (invalidRange) {
-                    "Invalid chart range"
+                    stringResource(R.string.chart_invalid_range)
                 } else {
                     emptyTitle
                 },
                 description = if (invalidRange) {
-                    "The chart maximum must exceed its minimum."
+                    stringResource(R.string.chart_invalid_range_description)
                 } else {
                     emptyDescription
                 }
@@ -213,7 +217,7 @@ fun H4nYLineChart(
 
             if (outsideRange) {
                 Text(
-                    text = "Selected value outside chart range",
+                    text = stringResource(R.string.chart_selected_outside),
                     style = H4nYTypography.Caption,
                     color = semanticColors.warning
                 )
@@ -333,6 +337,24 @@ fun H4nYLineChart(
                 Modifier
             }
 
+            val validSamplesLabel = pluralStringResource(
+                R.plurals.chart_valid_samples,
+                statistics.sampleCount,
+                statistics.sampleCount
+            )
+
+            val outsideRangeLabel =
+                stringResource(R.string.chart_outside_range)
+
+            val previousSampleLabel =
+                stringResource(R.string.chart_previous_sample)
+
+            val nextSampleLabel =
+                stringResource(R.string.chart_next_sample)
+
+            val latestSampleLabel =
+                stringResource(R.string.chart_latest_sample)
+
             val accessibilityModifier = Modifier.semantics {
                 stateDescription = buildString {
                     append(title)
@@ -341,11 +363,11 @@ fun H4nYLineChart(
                     append(", ")
                     append(displayedValue)
                     append(", ")
-                    append(statistics.sampleCount)
-                    append(" valid samples")
+                    append(validSamplesLabel)
 
                     if (outsideRange) {
-                        append(", Value outside chart range")
+                        append(", ")
+                        append(outsideRangeLabel)
                     }
                 }
 
@@ -354,7 +376,7 @@ fun H4nYLineChart(
                         if (activeIndex > 0) {
                             add(
                                 CustomAccessibilityAction(
-                                    label = "Previous sample"
+                                    label = previousSampleLabel
                                 ) {
                                     selectedTimestamp =
                                         prepared[activeIndex - 1]
@@ -367,7 +389,7 @@ fun H4nYLineChart(
                         if (activeIndex < prepared.lastIndex) {
                             add(
                                 CustomAccessibilityAction(
-                                    label = "Next sample"
+                                    label = nextSampleLabel
                                 ) {
                                     selectedTimestamp =
                                         prepared[activeIndex + 1]
@@ -380,7 +402,7 @@ fun H4nYLineChart(
                         if (selectedIndex >= 0) {
                             add(
                                 CustomAccessibilityAction(
-                                    label = "Latest sample"
+                                    label = latestSampleLabel
                                 ) {
                                     selectedTimestamp = null
                                     true
@@ -478,7 +500,7 @@ fun H4nYLineChart(
             if (showAxes) {
                 if (prepared.size == 1) {
                     Text(
-                        text = "Latest",
+                        text = stringResource(R.string.chart_latest),
                         modifier = Modifier.fillMaxWidth(),
                         style = H4nYTypography.Caption,
                         color = colors.onSurfaceVariant,
@@ -502,7 +524,7 @@ fun H4nYLineChart(
                         )
 
                         Text(
-                            text = "Latest",
+                            text = stringResource(R.string.chart_latest),
                             style = H4nYTypography.Caption,
                             color = colors.onSurfaceVariant
                         )
@@ -518,21 +540,21 @@ fun H4nYLineChart(
                     )
                 ) {
                     ChartStatistic(
-                        label = "Minimum",
+                        label = stringResource(R.string.chart_minimum),
                         value = statistics.minimum,
                         unit = unit,
                         modifier = Modifier.weight(1f)
                     )
 
                     ChartStatistic(
-                        label = "Average",
+                        label = stringResource(R.string.chart_average),
                         value = statistics.average,
                         unit = unit,
                         modifier = Modifier.weight(1f)
                     )
 
                     ChartStatistic(
-                        label = "Maximum",
+                        label = stringResource(R.string.chart_maximum),
                         value = statistics.maximum,
                         unit = unit,
                         modifier = Modifier.weight(1f)
@@ -571,15 +593,18 @@ private fun ChartStatistic(
     }
 }
 
+@Composable
 private fun formatChartValue(
     value: Double?,
     unit: String?
 ): String {
     if (value == null || !value.isFinite()) {
-        return "N/A"
+        return stringResource(R.string.common_na)
     }
 
-    val formatted = NumberFormat.getNumberInstance().apply {
+    val formatted = NumberFormat.getNumberInstance(
+        LocalConfiguration.current.locales[0]
+    ).apply {
         maximumFractionDigits = 2
         minimumFractionDigits = 0
     }.format(value)
@@ -591,6 +616,7 @@ private fun formatChartValue(
     }
 }
 
+@Composable
 private fun relativeChartTime(
     timestamp: Long,
     latest: Long
@@ -600,12 +626,20 @@ private fun relativeChartTime(
     ).coerceAtLeast(0.0).toLong()
 
     return when {
-        timestamp == latest -> "Latest"
-        seconds == 0L -> "< 1 s ago"
-        seconds < 60L -> "$seconds s ago"
+        timestamp == latest -> stringResource(R.string.chart_latest)
+        seconds == 0L -> stringResource(R.string.chart_time_subsecond)
+        seconds < 60L -> stringResource(R.string.chart_time_seconds, seconds)
         seconds < 3600L ->
-            "${seconds / 60}m ${seconds % 60}s ago"
+            stringResource(
+                R.string.chart_time_minutes,
+                seconds / 60,
+                seconds % 60
+            )
         else ->
-            "${seconds / 3600}h ${(seconds % 3600) / 60}m ago"
+            stringResource(
+                R.string.chart_time_hours,
+                seconds / 3600,
+                (seconds % 3600) / 60
+            )
     }
 }

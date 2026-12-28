@@ -1,5 +1,9 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.components.LanguageSelector
+
+import androidx.compose.ui.res.stringResource
+
 import com.h4ny.kernelmanager.ui.components.H4nYBrandLogo
 
 import androidx.compose.foundation.layout.*
@@ -39,31 +43,31 @@ fun SettingsScreen(
         @Suppress("DEPRECATION")
         context.packageManager
             .getPackageInfo(context.packageName, 0)
-            .versionName ?: "Unknown"
-    }
+            .versionName
+    } ?: stringResource(R.string.common_unknown)
 
     val releaseChannel = when {
-        versionName.contains("alpha", true) -> "Alpha"
-        versionName.contains("beta", true) -> "Beta"
-        versionName.contains("-rc", true) -> "Release Candidate"
-        versionName.contains("stable", true) -> "Stable"
-        else -> "Unknown"
+        versionName.contains("alpha", true) -> stringResource(R.string.settings_alpha)
+        versionName.contains("beta", true) -> stringResource(R.string.settings_beta)
+        versionName.contains("-rc", true) -> stringResource(R.string.settings_rc)
+        versionName.contains("stable", true) -> stringResource(R.string.settings_stable)
+        else -> stringResource(R.string.common_unknown)
     }
 
     H4nYDiagnosticLayout(
-        title = "Settings",
-        subtitle = "Application preferences & information",
+        title = stringResource(R.string.nav_settings),
+        subtitle = stringResource(R.string.settings_subtitle),
         iconRes = R.drawable.ic_nav_settings,
         modifier = modifier
     ) {
-        H4nYsectionHeader(title = "Appearance")
+        H4nYsectionHeader(title = stringResource(R.string.settings_appearance))
 
         H4nYcard(
             variant = H4nYcardVariant.OUTLINED,
             containerColor = colors.background
         ) {
             Text(
-                text = "Application theme",
+                text = stringResource(R.string.settings_theme),
                 style = H4nYTypography.CardTitle,
                 color = colors.onSurface
             )
@@ -81,7 +85,20 @@ fun SettingsScreen(
             }
         }
 
-        H4nYsectionHeader(title = "About")
+        H4nYsectionHeader(
+            title = stringResource(R.string.settings_language)
+        )
+
+        H4nYcard(
+            variant = H4nYcardVariant.OUTLINED,
+            containerColor = colors.background
+        ) {
+            LanguageSelector(
+                enabled = !isSaving
+            )
+        }
+
+        H4nYsectionHeader(title = stringResource(R.string.settings_about))
 
         H4nYcard(
             variant = H4nYcardVariant.OUTLINED,
@@ -101,14 +118,14 @@ fun SettingsScreen(
                 H4nYBrandLogo(large = true)
 
                 Text(
-                    text = "H4nY",
+                    text = stringResource(R.string.brand_short),
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold,
                     color = colors.primary
                 )
 
                 Text(
-                    text = "Kernel Manager",
+                    text = stringResource(R.string.brand_product),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
@@ -127,7 +144,7 @@ fun SettingsScreen(
                 )
 
                 Text(
-                    text = "Designed for Redmi 7.",
+                    text = stringResource(R.string.settings_designed_for),
                     style = H4nYTypography.Caption,
                     textAlign = TextAlign.Center,
                     color = colors.onSurface
@@ -139,32 +156,32 @@ fun SettingsScreen(
             )
 
             H4nYinfoRow(
-                label = "Developer",
-                value = "H4nY_dev",
+                label = stringResource(R.string.settings_developer),
+                value = stringResource(R.string.developer_name),
                 showDivider = true
             )
 
             H4nYinfoRow(
-                label = "Version",
+                label = stringResource(R.string.settings_version),
                 value = "v$versionName",
                 showDivider = true
             )
 
             H4nYinfoRow(
-                label = "Release channel",
+                label = stringResource(R.string.settings_release_channel),
                 value = releaseChannel,
                 showDivider = true
             )
 
             H4nYinfoRow(
-                label = "Target device",
-                value = "Redmi 7",
+                label = stringResource(R.string.settings_target_device),
+                value = stringResource(R.string.brand_target),
                 showDivider = true
             )
 
             H4nYinfoRow(
-                label = "Project type",
-                value = "Open-source (planned)",
+                label = stringResource(R.string.settings_project_type),
+                value = stringResource(R.string.settings_open_source),
                 showDivider = false
             )
 
@@ -184,7 +201,7 @@ fun SettingsScreen(
                 )
             ) {
                 Text(
-                    text = "Built with precision.",
+                    text = stringResource(R.string.settings_precision),
                     style = H4nYTypography.Caption,
                     fontWeight = FontWeight.Medium,
                     color = colors.primary,
@@ -192,7 +209,7 @@ fun SettingsScreen(
                 )
 
                 Text(
-                    text = "Developed with passion.",
+                    text = stringResource(R.string.settings_passion),
                     style = H4nYTypography.Caption,
                     color = colors.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -204,11 +221,11 @@ fun SettingsScreen(
     if (error != null) {
         AlertDialog(
             onDismissRequest = onDismissError,
-            title = { Text("Settings error") },
+            title = { Text(stringResource(R.string.settings_error)) },
             text = { Text(error) },
             confirmButton = {
                 TextButton(onClick = onDismissError) {
-                    Text("OK")
+                    Text(stringResource(R.string.common_ok))
                 }
             }
         )

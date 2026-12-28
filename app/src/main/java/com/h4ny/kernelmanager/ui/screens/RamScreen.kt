@@ -1,5 +1,7 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import androidx.compose.ui.res.stringResource
+
 import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticSection
 import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.ui.components.H4nYMetricCard
@@ -27,15 +29,15 @@ fun RamScreen(
     modifier: Modifier = Modifier
 ) {
     H4nYDiagnosticLayout(
-        title = "RAM",
-        subtitle = "Memory monitoring & management",
+        title = stringResource(R.string.nav_ram),
+        subtitle = stringResource(R.string.ram_subtitle),
         iconRes = R.drawable.ic_nav_ram,
         modifier = modifier
     ) {
         H4nYDiagnosticSection(
-            title = "Memory Overview",
-            description = "Total / Used / Available / Cached memory",
-            status = "Live monitoring not connected",
+            title = stringResource(R.string.ram_overview),
+            description = stringResource(R.string.ram_description),
+            status = stringResource(R.string.monitoring_disconnected),
             emptyContent = {
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -43,7 +45,7 @@ fun RamScreen(
                 ) {
                     H4nYCircularGauge(
                         value = null,
-                        label = "RAM Usage",
+                        label = stringResource(R.string.ram_usage),
                         unit = "%",
                         variant = H4nYCircularGaugeVariant.LARGE,
                         indicatorColor = MaterialTheme.colorScheme.primary
@@ -53,7 +55,7 @@ fun RamScreen(
                 H4nYResponsiveMetricPair(
                     first = {
                             H4nYMetricCard(
-                                label = "Total RAM",
+                                label = stringResource(R.string.ram_total),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "GiB",
@@ -62,7 +64,7 @@ fun RamScreen(
                     },
                     second = {
                             H4nYMetricCard(
-                                label = "Used RAM",
+                                label = stringResource(R.string.ram_used),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "GiB",
@@ -73,7 +75,7 @@ fun RamScreen(
                 H4nYResponsiveMetricPair(
                     first = {
                             H4nYMetricCard(
-                                label = "Available RAM",
+                                label = stringResource(R.string.ram_available),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "GiB",
@@ -82,7 +84,7 @@ fun RamScreen(
                     },
                     second = {
                             H4nYMetricCard(
-                                label = "Cached RAM",
+                                label = stringResource(R.string.ram_cached),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "GiB",
@@ -94,37 +96,37 @@ fun RamScreen(
         )
 
         H4nYLineChart(
-            title = "Memory Usage History",
-            subtitle = "RAM utilization",
+            title = stringResource(R.string.ram_history),
+            subtitle = stringResource(R.string.ram_utilization),
             points = emptyList(),
             unit = "%",
             range = H4nYChartRange.Fixed(0f, 100f),
             variant = H4nYLineChartVariant.MEDIUM,
             lineColor = MaterialTheme.colorScheme.primary,
-            emptyDescription = "Memory history will appear once monitoring is connected."
+            emptyDescription = stringResource(R.string.ram_history_empty)
         )
 
         H4nYDiagnosticRows(
-            title = "ZRAM",
+            title = stringResource(R.string.ram_zram),
             labels = listOf(
-                "Compression algorithm",
-                "Disk size",
-                "Original data size",
-                "Compressed data size",
-                "Memory consumption",
-                "Compression ratio"
+                stringResource(R.string.ram_compression_algorithm),
+                stringResource(R.string.ram_disk_size),
+                stringResource(R.string.ram_original_size),
+                stringResource(R.string.ram_compressed_size),
+                stringResource(R.string.ram_memory_consumption),
+                stringResource(R.string.ram_compression_ratio)
             ),
-            note = "ZRAM diagnostics not connected"
+            note = stringResource(R.string.ram_zram_disconnected)
         )
 
         H4nYDiagnosticSection(
-            title = "Swap",
-            description = "Total / Used / Free swap",
-            status = "Swap diagnostics not connected",
+            title = stringResource(R.string.ram_swap),
+            description = stringResource(R.string.ram_swap_description),
+            status = stringResource(R.string.ram_swap_disconnected),
             emptyContent = {
                 H4nYLinearGauge(
                     value = null,
-                    label = "Swap Usage",
+                    label = stringResource(R.string.ram_swap_usage),
                     unit = "%",
                     variant = H4nYLinearGaugeVariant.STANDARD,
                     indicatorColor = MaterialTheme.colorScheme.primary,
@@ -134,14 +136,14 @@ fun RamScreen(
         )
 
         H4nYDiagnosticRows(
-            title = "Memory Parameters",
+            title = stringResource(R.string.ram_parameters),
             labels = listOf(
-                "Swappiness",
-                "VFS cache pressure",
-                "Dirty ratio",
-                "Dirty background ratio"
+                stringResource(R.string.ram_swappiness),
+                stringResource(R.string.ram_vfs_pressure),
+                stringResource(R.string.ram_dirty_ratio),
+                stringResource(R.string.ram_dirty_background_ratio)
             ),
-            note = "Configuration controls unavailable"
+            note = stringResource(R.string.configuration_unavailable)
         )
     }
 }

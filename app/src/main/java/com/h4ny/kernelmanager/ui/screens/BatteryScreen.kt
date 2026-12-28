@@ -1,5 +1,7 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import androidx.compose.ui.res.stringResource
+
 import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticSection
 import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.ui.components.H4nYMetricCard
@@ -26,16 +28,16 @@ fun BatteryScreen(
     modifier: Modifier = Modifier
 ) {
     H4nYDiagnosticLayout(
-        title = "Battery",
-        subtitle = "Battery monitoring & power management",
+        title = stringResource(R.string.nav_battery),
+        subtitle = stringResource(R.string.battery_subtitle),
         iconRes = R.drawable.ic_nav_battery,
         accentColor = MaterialTheme.h4nyColors.success,
         modifier = modifier
     ) {
         H4nYDiagnosticSection(
-            title = "Battery Overview",
-            description = "Level / Temperature / Voltage / Current / Health",
-            status = "Battery monitoring not connected",
+            title = stringResource(R.string.battery_overview),
+            description = stringResource(R.string.battery_description),
+            status = stringResource(R.string.battery_disconnected),
             emptyContent = {
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -43,7 +45,7 @@ fun BatteryScreen(
                 ) {
                     H4nYCircularGauge(
                         value = null,
-                        label = "Battery Level",
+                        label = stringResource(R.string.battery_level),
                         unit = "%",
                         variant = H4nYCircularGaugeVariant.LARGE,
                         indicatorColor = MaterialTheme.h4nyColors.success
@@ -53,7 +55,7 @@ fun BatteryScreen(
                 H4nYResponsiveMetricPair(
                     first = {
                             H4nYMetricCard(
-                                label = "Temperature",
+                                label = stringResource(R.string.common_temperature),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "°C",
@@ -62,7 +64,7 @@ fun BatteryScreen(
                     },
                     second = {
                             H4nYMetricCard(
-                                label = "Voltage",
+                                label = stringResource(R.string.battery_voltage),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "mV",
@@ -73,7 +75,7 @@ fun BatteryScreen(
                 H4nYResponsiveMetricPair(
                     first = {
                             H4nYMetricCard(
-                                label = "Current",
+                                label = stringResource(R.string.battery_current),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "mA",
@@ -82,7 +84,7 @@ fun BatteryScreen(
                     },
                     second = {
                             H4nYMetricCard(
-                                label = "Health",
+                                label = stringResource(R.string.battery_health),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 iconRes = R.drawable.ic_metric_health
@@ -93,47 +95,47 @@ fun BatteryScreen(
         )
 
         H4nYDiagnosticRows(
-            title = "Charging Information",
+            title = stringResource(R.string.battery_charging),
             labels = listOf(
-                "Power source",
-                "Charging status",
-                "Charge counter",
-                "Battery technology"
+                stringResource(R.string.battery_power_source),
+                stringResource(R.string.battery_charging_status),
+                stringResource(R.string.battery_charge_counter),
+                stringResource(R.string.battery_technology)
             ),
-            note = "Charging diagnostics not connected"
+            note = stringResource(R.string.battery_charging_disconnected)
         )
 
         H4nYLineChart(
-            title = "Battery Level History",
-            subtitle = "Battery monitoring",
+            title = stringResource(R.string.battery_history),
+            subtitle = stringResource(R.string.battery_monitoring),
             points = emptyList(),
             unit = "%",
             range = H4nYChartRange.Fixed(0f, 100f),
             variant = H4nYLineChartVariant.MEDIUM,
             lineColor = MaterialTheme.h4nyColors.success,
-            emptyTitle = "No power history available",
-            emptyDescription = "Battery history will appear here once monitoring is connected."
+            emptyTitle = stringResource(R.string.battery_no_history),
+            emptyDescription = stringResource(R.string.battery_history_empty)
         )
 
         H4nYDiagnosticRows(
-            title = "Sleep & Suspend",
+            title = stringResource(R.string.battery_sleep),
             labels = listOf(
-                "Uptime",
-                "Awake time",
-                "Deep sleep",
-                "Suspend statistics"
+                stringResource(R.string.battery_uptime),
+                stringResource(R.string.battery_awake_time),
+                stringResource(R.string.battery_deep_sleep),
+                stringResource(R.string.battery_suspend_statistics)
             ),
-            note = "Sleep diagnostics not connected"
+            note = stringResource(R.string.battery_sleep_disconnected)
         )
 
         H4nYDiagnosticRows(
-            title = "Thermal Management",
+            title = stringResource(R.string.battery_thermal_management),
             labels = listOf(
-                "Thermal status",
-                "Thermal zones",
-                "Cooling devices"
+                stringResource(R.string.thermal_status),
+                stringResource(R.string.battery_thermal_zones),
+                stringResource(R.string.battery_cooling_devices)
             ),
-            note = "Read-only diagnostics not connected"
+            note = stringResource(R.string.diagnostics_disconnected)
         )
     }
 }

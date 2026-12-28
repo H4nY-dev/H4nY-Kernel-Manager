@@ -1,5 +1,8 @@
 package com.h4ny.kernelmanager.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.h4ny.kernelmanager.R
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -139,11 +142,13 @@ fun H4nYCircularGauge(
     }
 
     val displayedValue = when {
-        !available -> "N/A"
+        !available -> stringResource(R.string.common_na)
 
         customValue != null -> customValue
 
-        else -> NumberFormat.getNumberInstance().apply {
+        else -> NumberFormat.getNumberInstance(
+            LocalConfiguration.current.locales[0]
+        ).apply {
             maximumFractionDigits = 2
             minimumFractionDigits = 0
         }.format(requireNotNull(value).toDouble())
@@ -157,13 +162,13 @@ fun H4nYCircularGauge(
         H4nYGaugeState.VALID -> null
 
         H4nYGaugeState.BELOW_MINIMUM ->
-            "Value below minimum"
+            stringResource(R.string.gauge_below_minimum)
 
         H4nYGaugeState.ABOVE_MAXIMUM ->
-            "Value above maximum"
+            stringResource(R.string.gauge_above_maximum)
 
         H4nYGaugeState.UNAVAILABLE ->
-            "Measurement not available"
+            stringResource(R.string.gauge_measurement_missing)
     }
 
     val fraction = if (animate && available) {

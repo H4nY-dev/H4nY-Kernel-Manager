@@ -1,5 +1,6 @@
 package com.h4ny.kernelmanager.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -103,6 +104,8 @@ private fun NavigationBarItem(
 
     val largeText = LocalDensity.current.fontScale > 1.5f
 
+    val localizedTitle = stringResource(destination.titleRes)
+
     val contentColor = if (selected) {
         colors.primary
     } else {
@@ -115,7 +118,7 @@ private fun NavigationBarItem(
             .then(
                 if (largeText && !selected) {
                     Modifier.semantics {
-                        contentDescription = destination.title
+                        contentDescription = localizedTitle
                     }
                 } else {
                     Modifier
@@ -146,7 +149,7 @@ private fun NavigationBarItem(
 
         if (!largeText || selected) {
             Text(
-                text = destination.title,
+                text = localizedTitle,
                 color = contentColor,
                 fontSize = 11.sp,
                 fontWeight = if (selected) {

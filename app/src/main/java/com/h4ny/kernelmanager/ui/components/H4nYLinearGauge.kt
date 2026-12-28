@@ -1,5 +1,8 @@
 package com.h4ny.kernelmanager.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.h4ny.kernelmanager.R
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -161,7 +164,7 @@ fun H4nYLinearGauge(
     }
 
     val displayedValue = if (!available) {
-        "N/A"
+        stringResource(R.string.common_na)
     } else {
         valueText?.takeIf { it.isNotBlank() }
             ?: formatGaugeValue(
@@ -174,13 +177,13 @@ fun H4nYLinearGauge(
         H4nYGaugeState.VALID -> null
 
         H4nYGaugeState.BELOW_MINIMUM ->
-            "Value below minimum"
+            stringResource(R.string.gauge_below_minimum)
 
         H4nYGaugeState.ABOVE_MAXIMUM ->
-            "Value above maximum"
+            stringResource(R.string.gauge_above_maximum)
 
         H4nYGaugeState.UNAVAILABLE ->
-            "Measurement not available"
+            stringResource(R.string.gauge_measurement_missing)
     }
 
     val fraction = if (animate && available) {
@@ -289,11 +292,14 @@ fun H4nYLinearGauge(
     }
 }
 
+@Composable
 private fun formatGaugeValue(
     value: Float,
     unit: String?
 ): String {
-    val formatted = NumberFormat.getNumberInstance().apply {
+    val formatted = NumberFormat.getNumberInstance(
+            LocalConfiguration.current.locales[0]
+        ).apply {
         maximumFractionDigits = 2
         minimumFractionDigits = 0
     }.format(value.toDouble())

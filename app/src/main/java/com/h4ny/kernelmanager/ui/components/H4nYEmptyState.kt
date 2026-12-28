@@ -1,5 +1,6 @@
 package com.h4ny.kernelmanager.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -36,31 +37,31 @@ import com.h4ny.kernelmanager.ui.theme.h4nyColors
  * Presentation states for unavailable diagnostic content.
  */
 enum class H4nYEmptyStateType(
-    val defaultTitle: String,
-    val defaultDescription: String,
+    val defaultTitleRes: Int,
+    val defaultDescriptionRes: Int,
     @param:DrawableRes val defaultIconRes: Int
 ) {
     NO_DATA(
-        "No data available",
-        "Monitoring data is not available yet.",
+        R.string.empty_no_data,
+        R.string.empty_monitoring,
         R.drawable.ic_empty_no_data
     ),
 
     PERMISSION_REQUIRED(
-        "Root access required",
-        "Root authorization is required to read these kernel parameters.",
+        R.string.empty_root_required,
+        R.string.empty_root_description,
         R.drawable.ic_empty_permission
     ),
 
     UNSUPPORTED(
-        "Feature unavailable",
-        "This feature is not supported by the current kernel.",
+        R.string.empty_unsupported,
+        R.string.empty_unsupported_description,
         R.drawable.ic_empty_unsupported
     ),
 
     ERROR(
-        "Unable to read data",
-        "An error occurred while reading system information.",
+        R.string.empty_read_error,
+        R.string.empty_read_error_description,
         R.drawable.ic_empty_error
     )
 }
@@ -84,8 +85,8 @@ fun H4nYEmptyState(
     type: H4nYEmptyStateType,
     modifier: Modifier = Modifier,
     variant: H4nYEmptyStateVariant = H4nYEmptyStateVariant.STANDARD,
-    title: String = type.defaultTitle,
-    description: String = type.defaultDescription,
+    title: String = stringResource(type.defaultTitleRes),
+    description: String = stringResource(type.defaultDescriptionRes),
     @DrawableRes iconRes: Int = type.defaultIconRes,
     showIcon: Boolean = true,
     actionLabel: String? = null,

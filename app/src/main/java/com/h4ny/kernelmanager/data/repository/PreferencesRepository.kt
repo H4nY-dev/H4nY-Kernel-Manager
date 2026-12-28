@@ -1,5 +1,7 @@
 package com.h4ny.kernelmanager.data.repository
 
+import com.h4ny.kernelmanager.data.model.LanguageMode
+
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -23,6 +25,7 @@ class PreferencesRepository(context: Context) {
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val LANGUAGE_MODE = stringPreferencesKey("language_mode")
     }
 
     val themeMode: Flow<ThemeMode> = dataStore.data
@@ -39,6 +42,27 @@ class PreferencesRepository(context: Context) {
             )
         }
         .distinctUntilChanged()
+
+    val languageMode: Flow<LanguageMode> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            LanguageMode.fromStorageKey(
+                preferences[Keys.LANGUAGE_MODE]
+            )
+        }
+        .distinctUntilChanged()
+
+    suspend fun setLanguageMode(mode: LanguageMode) {
+        dataStore.edit { preferences ->
+            preferences[Keys.LANGUAGE_MODE] = mode.storageKey
+        }
+    }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { preferences ->

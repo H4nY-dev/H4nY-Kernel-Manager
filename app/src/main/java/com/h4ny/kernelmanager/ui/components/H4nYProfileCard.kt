@@ -1,5 +1,6 @@
 package com.h4ny.kernelmanager.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -55,21 +56,21 @@ import com.h4ny.kernelmanager.ui.theme.h4nyColors
  * values and do not perform privileged operations.
  */
 enum class H4nYProfile(
-    val title: String,
+    val titleRes: Int,
     @param:DrawableRes val iconRes: Int
 ) {
     BATTERY(
-        title = "Battery",
+        titleRes = R.string.profile_battery,
         iconRes = R.drawable.ic_profile_battery
     ),
 
     BALANCED(
-        title = "Balanced",
+        titleRes = R.string.profile_balanced,
         iconRes = R.drawable.ic_profile_balanced
     ),
 
     PERFORMANCE(
-        title = "Performance",
+        titleRes = R.string.profile_performance,
         iconRes = R.drawable.ic_profile_performance
     )
 }
@@ -153,9 +154,9 @@ fun H4nYProfileCard(
     }
 
     val description = when (state) {
-        H4nYProfileState.ACTIVE -> "Active"
-        H4nYProfileState.INACTIVE -> "Inactive"
-        H4nYProfileState.UNAVAILABLE -> "Unavailable"
+        H4nYProfileState.ACTIVE -> stringResource(R.string.common_active)
+        H4nYProfileState.INACTIVE -> stringResource(R.string.common_inactive)
+        H4nYProfileState.UNAVAILABLE -> stringResource(R.string.common_unavailable)
     }
 
     Surface(
@@ -222,7 +223,7 @@ fun H4nYProfileCard(
             )
 
             Text(
-                text = profile.title,
+                text = stringResource(profile.titleRes),
                 modifier = Modifier.fillMaxWidth(),
                 style = labelStyle,
                 color = labelColor,
@@ -260,6 +261,9 @@ fun H4nYProfileGroup(
         modifier = modifier.fillMaxWidth()
     ) {
         val profiles = H4nYProfile.entries
+        val profileTitles = profiles.map {
+            stringResource(it.titleRes)
+        }
 
         val gapPx = with(density) {
             H4nYDimensions.SpacingXSmall.roundToPx()
@@ -290,9 +294,9 @@ fun H4nYProfileGroup(
         fun fits(style: TextStyle): Boolean {
             if (labelWidthPx <= 0) return false
 
-            return profiles.all { profile ->
+            return profileTitles.all { title ->
                 !textMeasurer.measure(
-                    text = AnnotatedString(profile.title),
+                    text = AnnotatedString(title),
                     style = style,
                     softWrap = false,
                     maxLines = 1,

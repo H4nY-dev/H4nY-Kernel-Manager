@@ -1,5 +1,8 @@
 package com.h4ny.kernelmanager
 
+import androidx.compose.ui.res.stringResource
+import com.h4ny.kernelmanager.ui.localization.H4nYLocalization
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -35,6 +38,12 @@ class MainActivity : ComponentActivity() {
 
             val themeMode = loadedThemeMode
                 ?: return@setContent
+            val loadedLanguageMode by
+                themeViewModel.languageMode.collectAsState()
+
+            val languageMode = loadedLanguageMode
+                ?: return@setContent
+
             val isSaving by themeViewModel.isSaving.collectAsState()
             val error by themeViewModel.error.collectAsState()
 
@@ -43,16 +52,21 @@ class MainActivity : ComponentActivity() {
                 themeMode = themeMode
             )
 
-            H4nYKernelManagerTheme(
-                themeMode = themeMode
+            H4nYLocalization(
+                languageMode = languageMode,
+                onLanguageSelected = themeViewModel::setLanguageMode
             ) {
-                H4nYAppScaffold(
-                    themeMode = themeMode,
-                    isSaving = isSaving,
-                    error = error,
-                    onThemeSelected = themeViewModel::setThemeMode,
-                    onDismissError = themeViewModel::clearError
-                )
+                H4nYKernelManagerTheme(
+                    themeMode = themeMode
+                ) {
+                    H4nYAppScaffold(
+                        themeMode = themeMode,
+                        isSaving = isSaving,
+                        error = error?.let { stringResource(it) },
+                        onThemeSelected = themeViewModel::setThemeMode,
+                        onDismissError = themeViewModel::clearError
+                    )
+                }
             }
         }
     }

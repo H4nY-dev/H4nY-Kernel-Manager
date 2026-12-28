@@ -1,5 +1,7 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import androidx.compose.ui.res.stringResource
+
 import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticSection
 import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.ui.components.H4nYMetricCard
@@ -29,15 +31,15 @@ fun CpuScreen(
     modifier: Modifier = Modifier
 ) {
     H4nYDiagnosticLayout(
-        title = "CPU",
-        subtitle = "Processor monitoring & configuration",
+        title = stringResource(R.string.nav_cpu),
+        subtitle = stringResource(R.string.cpu_subtitle),
         iconRes = R.drawable.ic_nav_cpu,
         modifier = modifier
     ) {
         H4nYDiagnosticSection(
-            title = "CPU Overview",
-            description = "Processor information and utilization",
-            status = "Live monitoring not connected",
+            title = stringResource(R.string.cpu_overview),
+            description = stringResource(R.string.cpu_description),
+            status = stringResource(R.string.monitoring_disconnected),
             emptyContent = {
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -45,7 +47,7 @@ fun CpuScreen(
                 ) {
                     H4nYCircularGauge(
                         value = null,
-                        label = "CPU Usage",
+                        label = stringResource(R.string.cpu_usage),
                         unit = "%",
                         variant = H4nYCircularGaugeVariant.LARGE,
                         indicatorColor = MaterialTheme.colorScheme.primary
@@ -55,7 +57,7 @@ fun CpuScreen(
                 H4nYResponsiveMetricPair(
                     first = {
                             H4nYMetricCard(
-                                label = "CPU Frequency",
+                                label = stringResource(R.string.cpu_frequency),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "MHz",
@@ -64,7 +66,7 @@ fun CpuScreen(
                     },
                     second = {
                             H4nYMetricCard(
-                                label = "CPU Temperature",
+                                label = stringResource(R.string.cpu_temperature),
                                 value = H4nYMetricValue.Unavailable,
                                 modifier = Modifier.fillMaxWidth(),
                                 unit = "°C",
@@ -76,74 +78,74 @@ fun CpuScreen(
         )
 
         H4nYLineChart(
-            title = "CPU Usage History",
-            subtitle = "Processor utilization",
+            title = stringResource(R.string.cpu_usage_history),
+            subtitle = stringResource(R.string.cpu_utilization),
             points = emptyList(),
             unit = "%",
             range = H4nYChartRange.Fixed(0f, 100f),
             variant = H4nYLineChartVariant.MEDIUM,
             lineColor = MaterialTheme.colorScheme.primary,
-            emptyDescription = "CPU usage history will appear once monitoring is connected."
+            emptyDescription = stringResource(R.string.cpu_history_empty)
         )
 
         H4nYDiagnosticRows(
-            title = "CPU Clusters",
+            title = stringResource(R.string.cpu_clusters),
             labels = listOf(
-                "Processor",
-                "Architecture",
-                "Online cores",
-                "CPU policies",
-                "Cluster frequencies"
+                stringResource(R.string.cpu_processor),
+                stringResource(R.string.cpu_architecture),
+                stringResource(R.string.cpu_online_cores),
+                stringResource(R.string.cpu_policies),
+                stringResource(R.string.cpu_cluster_frequencies)
             ),
-            note = "CPU topology not detected"
+            note = stringResource(R.string.cpu_topology_missing)
         )
 
         H4nYDiagnosticRows(
-            title = "Frequency & Governor",
+            title = stringResource(R.string.cpu_frequency_governor),
             labels = listOf(
-                "Scaling driver",
-                "Current governor",
-                "Minimum frequency",
-                "Maximum frequency",
-                "Available governors"
+                stringResource(R.string.cpu_scaling_driver),
+                stringResource(R.string.cpu_current_governor),
+                stringResource(R.string.cpu_min_frequency),
+                stringResource(R.string.cpu_max_frequency),
+                stringResource(R.string.cpu_available_governors)
             ),
-            note = "Configuration controls unavailable"
+            note = stringResource(R.string.configuration_unavailable)
         )
 
         H4nYDiagnosticSection(
-            title = "CPU Statistics",
-            description = "Time in state / Frequency transitions",
-            status = "Statistics not connected",
+            title = stringResource(R.string.cpu_statistics),
+            description = stringResource(R.string.cpu_statistics_description),
+            status = stringResource(R.string.cpu_statistics_disconnected),
             emptyContent = {
                 H4nYEmptyState(
                     type = H4nYEmptyStateType.NO_DATA,
                     variant = H4nYEmptyStateVariant.COMPACT,
-                    title = "No statistics available",
-                    description = "CPU statistics are not connected yet."
+                    title = stringResource(R.string.cpu_no_statistics),
+                    description = stringResource(R.string.cpu_statistics_empty)
                 )
             }
         )
 
         H4nYDiagnosticRows(
-            title = "Thermal & Idle",
+            title = stringResource(R.string.cpu_thermal_idle),
             labels = listOf(
-                "CPU temperature",
-                "Thermal status",
-                "Idle states",
-                "Idle residency"
+                stringResource(R.string.cpu_temperature_row),
+                stringResource(R.string.thermal_status),
+                stringResource(R.string.cpu_idle_states),
+                stringResource(R.string.cpu_idle_residency)
             ),
-            note = "Read-only diagnostics not connected"
+            note = stringResource(R.string.diagnostics_disconnected)
         )
 
         H4nYLineChart(
-            title = "Temperature History",
-            subtitle = "CPU thermal monitoring",
+            title = stringResource(R.string.cpu_temperature_history),
+            subtitle = stringResource(R.string.cpu_thermal_monitoring),
             points = emptyList(),
             unit = "\u00b0C",
             range = H4nYChartRange.Automatic,
             variant = H4nYLineChartVariant.MEDIUM,
             lineColor = MaterialTheme.h4nyColors.performanceProfile,
-            emptyDescription = "Temperature history will appear once monitoring is connected."
+            emptyDescription = stringResource(R.string.cpu_temperature_empty)
         )
     }
 }

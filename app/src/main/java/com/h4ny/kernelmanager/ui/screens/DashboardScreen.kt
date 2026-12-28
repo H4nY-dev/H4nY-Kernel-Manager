@@ -1,5 +1,7 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import androidx.compose.ui.res.stringResource
+
 import com.h4ny.kernelmanager.ui.components.H4nYBrandLogo
 
 import android.os.Build
@@ -43,8 +45,8 @@ fun DashboardScreen(
             Os.uname().release
         }.getOrNull()?.takeIf {
             it.isNotBlank()
-        } ?: "Unavailable"
-    }
+        }
+    } ?: stringResource(R.string.common_unavailable)
 
     val deviceName = remember {
         "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})"
@@ -102,7 +104,7 @@ private fun DashboardHeader() {
             )
         ) {
             Text(
-                text = "H4nY Kernel Manager",
+                text = stringResource(R.string.app_name),
                 style = H4nYTypography.SectionTitle.copy(
                     fontWeight = FontWeight.Bold
                 ),
@@ -110,7 +112,7 @@ private fun DashboardHeader() {
             )
 
             Text(
-                text = "v0.1-alpha \u00B7 Dashboard",
+                text = stringResource(R.string.dashboard_subtitle),
                 style = H4nYTypography.Caption,
                 color = colors.onSurfaceVariant
             )
@@ -132,7 +134,7 @@ private fun KernelCard(
         contentSpacing = H4nYDimensions.SpacingXSmall
     ) {
         Text(
-            text = "Kernel",
+            text = stringResource(R.string.common_kernel),
             style = H4nYTypography.Caption,
             color = colors.onSurfaceVariant
         )
@@ -162,13 +164,13 @@ private fun KernelCard(
             H4nYStatusIndicator(
                 status = H4nYStatus.NOT_VERIFIED,
                 variant = H4nYStatusVariant.CHIP,
-                label = "ROOT NOT VERIFIED"
+                label = stringResource(R.string.dashboard_root_status)
             )
 
             H4nYStatusIndicator(
                 status = H4nYStatus.NOT_VERIFIED,
                 variant = H4nYStatusVariant.CHIP,
-                label = "COMPATIBILITY NOT VERIFIED"
+                label = stringResource(R.string.dashboard_compatibility_status)
             )
         }
     }
@@ -183,7 +185,7 @@ private fun PerformanceProfilesSection() {
         )
     ) {
         H4nYsectionHeader(
-            title = "Performance Profiles"
+            title = stringResource(R.string.dashboard_profiles)
         )
 
         H4nYProfileGroup(
@@ -193,7 +195,7 @@ private fun PerformanceProfilesSection() {
         )
 
         Text(
-            text = "Profile controls unavailable",
+            text = stringResource(R.string.dashboard_profiles_unavailable),
             style = H4nYTypography.Caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -203,13 +205,13 @@ private fun PerformanceProfilesSection() {
 @Composable
 private fun RootIntegrationSection() {
     val labels = listOf(
-        "Root solution",
-        "Root access",
-        "BakaSU Manager",
-        "Manager build",
-        "SUSFS baseline",
-        "SUSFS integration",
-        "SELinux"
+        stringResource(R.string.dashboard_root_solution),
+        stringResource(R.string.dashboard_root_access),
+        stringResource(R.string.dashboard_bakasu_manager),
+        stringResource(R.string.dashboard_manager_build),
+        stringResource(R.string.dashboard_susfs_baseline),
+        stringResource(R.string.dashboard_susfs_integration),
+        stringResource(R.string.dashboard_selinux)
     )
 
     Column(
@@ -219,7 +221,7 @@ private fun RootIntegrationSection() {
         )
     ) {
         H4nYsectionHeader(
-            title = "Root & Kernel Integration"
+            title = stringResource(R.string.dashboard_root_integration)
         )
 
         H4nYcard(
@@ -253,7 +255,7 @@ private fun SystemOverviewSection() {
         )
     ) {
         H4nYsectionHeader(
-            title = "System Overview"
+            title = stringResource(R.string.dashboard_system_overview)
         )
 
         Row(
@@ -263,7 +265,7 @@ private fun SystemOverviewSection() {
             )
         ) {
             H4nYMetricCard(
-                label = "CPU",
+                label = stringResource(R.string.nav_cpu),
                 value = H4nYMetricValue.Unavailable,
                 modifier = Modifier.weight(1f),
                 iconRes = R.drawable.ic_nav_cpu,
@@ -272,7 +274,7 @@ private fun SystemOverviewSection() {
             )
 
             H4nYMetricCard(
-                label = "RAM",
+                label = stringResource(R.string.nav_ram),
                 value = H4nYMetricValue.Unavailable,
                 modifier = Modifier.weight(1f),
                 iconRes = R.drawable.ic_nav_ram,
@@ -288,7 +290,7 @@ private fun SystemOverviewSection() {
             )
         ) {
             H4nYMetricCard(
-                label = "Battery",
+                label = stringResource(R.string.nav_battery),
                 value = H4nYMetricValue.Unavailable,
                 modifier = Modifier.weight(1f),
                 iconRes = R.drawable.ic_nav_battery,
@@ -297,7 +299,7 @@ private fun SystemOverviewSection() {
             )
 
             H4nYMetricCard(
-                label = "Temperature",
+                label = stringResource(R.string.common_temperature),
                 value = H4nYMetricValue.Unavailable,
                 modifier = Modifier.weight(1f),
                 iconRes = R.drawable.ic_metric_temperature,
@@ -307,7 +309,7 @@ private fun SystemOverviewSection() {
         }
 
         Text(
-            text = "Live monitoring not connected",
+            text = stringResource(R.string.monitoring_disconnected),
             style = H4nYTypography.Caption,
             color = colors.onSurfaceVariant
         )
