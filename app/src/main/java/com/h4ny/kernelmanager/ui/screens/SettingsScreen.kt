@@ -1,5 +1,7 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.components.H4nYBrandLogo
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -96,14 +98,7 @@ fun SettingsScreen(
                     H4nYDimensions.SpacingXXSmall
                 )
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_nav_cpu),
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(
-                        H4nYDimensions.IconXXLarge
-                    )
-                )
+                H4nYBrandLogo(large = true)
 
                 Text(
                     text = "H4nY",

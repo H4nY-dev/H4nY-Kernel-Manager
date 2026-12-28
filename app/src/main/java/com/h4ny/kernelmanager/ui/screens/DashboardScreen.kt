@@ -1,5 +1,7 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.components.H4nYBrandLogo
+
 import android.os.Build
 import android.system.Os
 import androidx.compose.foundation.layout.*
@@ -91,16 +93,7 @@ private fun DashboardHeader() {
         ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            painter = painterResource(
-                R.drawable.ic_nav_cpu
-            ),
-            contentDescription = null,
-            tint = colors.primary,
-            modifier = Modifier.size(
-                H4nYDimensions.IconXXLarge
-            )
-        )
+        H4nYBrandLogo()
 
         Column(
             modifier = Modifier.weight(1f),

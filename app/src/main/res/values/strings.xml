@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">H4nY Kernel Manager</string>
     <string name="developer_name">H4nY_dev</string>
+    <string name="launcher_name" translatable="false">H4nY KM</string>
 </resources>
