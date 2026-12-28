@@ -1,95 +1,190 @@
 package com.h4ny.kernelmanager.ui.screens
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.HorizontalDivider
+import android.os.Build
+import android.system.Os
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import com.h4ny.kernelmanager.R
-import com.h4ny.kernelmanager.ui.components.H4nYScreenLayout
-import com.h4ny.kernelmanager.ui.components.H4nYCircularGauge
-import com.h4ny.kernelmanager.ui.components.H4nYCircularGaugeVariant
-import com.h4ny.kernelmanager.ui.components.H4nYcard
-import com.h4ny.kernelmanager.ui.components.H4nYProfileState
-import com.h4ny.kernelmanager.ui.components.H4nYProfileGroup
-import com.h4ny.kernelmanager.ui.components.H4nYsectionHeader
-import com.h4ny.kernelmanager.ui.components.H4nYinfoRow
-import com.h4ny.kernelmanager.ui.components.H4nYStatus
-import com.h4ny.kernelmanager.ui.components.H4nYStatusIndicator
-import com.h4ny.kernelmanager.ui.components.H4nYStatusVariant
+import com.h4ny.kernelmanager.ui.components.*
 import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
+import com.h4ny.kernelmanager.ui.theme.H4nYTypography
 import com.h4ny.kernelmanager.ui.theme.h4nyColors
 
+/**
+ * H4nY Kernel Manager
+ *
+ * Developer: H4nY_dev
+ * Designed for Redmi 7.
+ *
+ * Dashboard presentation layer.
+ * Basic device identity is read without root.
+ * Advanced diagnostics and kernel controls remain
+ * unavailable until KM4 and KM5.
+ */
 @Composable
 fun DashboardScreen(
     modifier: Modifier = Modifier
 ) {
-    H4nYScreenLayout(
-        title = "H4nY Kernel Manager",
-        subtitle = "v0.1-alpha",
-        modifier = modifier
+    val kernelRelease = remember {
+        runCatching {
+            Os.uname().release
+        }.getOrNull()?.takeIf {
+            it.isNotBlank()
+        } ?: "Unavailable"
+    }
+
+    val deviceName = remember {
+        "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})"
+    }
+
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
     ) {
-        DashboardSection(
-            title = "Device Information",
-            iconRes = R.drawable.ic_section_device,
-            description = "Device and kernel diagnostics",
-            status = "Diagnostics not connected"
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    horizontal = H4nYDimensions.ScreenHorizontalPadding,
+                    vertical = H4nYDimensions.ScreenVerticalPadding
+                ),
+            verticalArrangement = Arrangement.spacedBy(
+                H4nYDimensions.ScreenSectionSpacing
+            )
+        ) {
+            DashboardHeader()
 
-        PerformanceProfilesSection()
+            KernelCard(
+                kernelRelease = kernelRelease,
+                deviceName = deviceName
+            )
 
-        RootIntegrationSection()
+            PerformanceProfilesSection()
 
-        SystemOverviewSection()
+            RootIntegrationSection()
+
+            SystemOverviewSection()
+        }
     }
 }
 
 @Composable
-private fun DashboardSection(
-    title: String,
-    description: String,
-    status: String,
-    @DrawableRes iconRes: Int,
-    modifier: Modifier = Modifier
+private fun DashboardHeader() {
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(
+            H4nYDimensions.SpacingSmall
+        ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(
+                R.drawable.ic_nav_cpu
+            ),
+            contentDescription = null,
+            tint = colors.primary,
+            modifier = Modifier.size(
+                H4nYDimensions.IconXXLarge
+            )
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(
+                H4nYDimensions.SpacingXXSmall
+            )
+        ) {
+            Text(
+                text = "H4nY Kernel Manager",
+                style = H4nYTypography.SectionTitle.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = colors.onBackground
+            )
+
+            Text(
+                text = "v0.1-alpha \u00B7 Dashboard",
+                style = H4nYTypography.Caption,
+                color = colors.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun KernelCard(
+    kernelRelease: String,
+    deviceName: String
 ) {
     val colors = MaterialTheme.colorScheme
 
     H4nYcard(
-        modifier = modifier
+        variant = H4nYcardVariant.OUTLINED,
+        containerColor = colors.background,
+        contentSpacing = H4nYDimensions.SpacingXSmall
     ) {
-        H4nYsectionHeader(
-            title = title,
-            subtitle = description,
-            iconRes = iconRes
+        Text(
+            text = "Kernel",
+            style = H4nYTypography.Caption,
+            color = colors.onSurfaceVariant
         )
 
         Text(
-            text = status,
-            style = MaterialTheme.typography.labelMedium,
+            text = kernelRelease,
+            style = H4nYTypography.CardTitle.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = colors.onSurface
+        )
+
+        Text(
+            text = deviceName,
+            style = H4nYTypography.Body,
             color = colors.onSurfaceVariant
         )
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(
+                H4nYDimensions.SpacingXSmall
+            ),
+            verticalArrangement = Arrangement.spacedBy(
+                H4nYDimensions.SpacingXSmall
+            )
+        ) {
+            H4nYStatusIndicator(
+                status = H4nYStatus.NOT_VERIFIED,
+                variant = H4nYStatusVariant.CHIP,
+                label = "ROOT NOT VERIFIED"
+            )
+
+            H4nYStatusIndicator(
+                status = H4nYStatus.NOT_VERIFIED,
+                variant = H4nYStatusVariant.CHIP,
+                label = "COMPATIBILITY NOT VERIFIED"
+            )
+        }
     }
 }
 
-/**
- * Read-only performance profile presentation.
- *
- * Profile availability and verified applied state
- * will be connected to the kernel control layer in KM5.
- */
 @Composable
-private fun PerformanceProfilesSection(
-    modifier: Modifier = Modifier
-) {
-    val colors = MaterialTheme.colorScheme
-
+private fun PerformanceProfilesSection() {
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(
             H4nYDimensions.SpacingXSmall
         )
@@ -106,46 +201,38 @@ private fun PerformanceProfilesSection(
 
         Text(
             text = "Profile controls unavailable",
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.onSurfaceVariant
+            style = H4nYTypography.Caption,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-/**
- * Integration status presentation.
- * Actual diagnostic detection will be connected in KM4.
- */
 @Composable
-private fun RootIntegrationSection(
-    modifier: Modifier = Modifier
-) {
-    val semanticColors = MaterialTheme.h4nyColors
+private fun RootIntegrationSection() {
+    val labels = listOf(
+        "Root solution",
+        "Root access",
+        "BakaSU Manager",
+        "Manager build",
+        "SUSFS baseline",
+        "SUSFS integration",
+        "SELinux"
+    )
 
-    H4nYcard(
-        modifier = modifier
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(
+            H4nYDimensions.SpacingXSmall
+        )
     ) {
         H4nYsectionHeader(
-            title = "Root & Kernel Integration",
-            subtitle = "BakaSU / SUSFS / SELinux",
-            iconRes = R.drawable.ic_section_integration
+            title = "Root & Kernel Integration"
         )
 
-        HorizontalDivider(
-            thickness = H4nYDimensions.DividerThickness,
-            color = semanticColors.outline
-        )
-
-        Column(
-            modifier = Modifier.fillMaxWidth()
+        H4nYcard(
+            variant = H4nYcardVariant.OUTLINED,
+            containerColor = MaterialTheme.colorScheme.background
         ) {
-            val labels = listOf(
-                "BakaSU",
-                "SUSFS",
-                "SELinux",
-                "Root access"
-            )
-
             labels.forEachIndexed { index, label ->
                 H4nYinfoRow(
                     label = label,
@@ -153,7 +240,7 @@ private fun RootIntegrationSection(
                 ) {
                     H4nYStatusIndicator(
                         status = H4nYStatus.NOT_VERIFIED,
-                        variant = H4nYStatusVariant.CHIP
+                        variant = H4nYStatusVariant.INDICATOR
                     )
                 }
             }
@@ -161,79 +248,74 @@ private fun RootIntegrationSection(
     }
 }
 
-
-/**
- * Temporary read-only monitoring presentation.
- * Live measurements will be connected in KM4.
- */
 @Composable
-private fun SystemOverviewSection(
-    modifier: Modifier = Modifier
-) {
+private fun SystemOverviewSection() {
     val colors = MaterialTheme.colorScheme
     val semanticColors = MaterialTheme.h4nyColors
 
-    H4nYcard(
-        modifier = modifier
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(
+            H4nYDimensions.SpacingXSmall
+        )
     ) {
         H4nYsectionHeader(
-            title = "System Overview",
-            iconRes = R.drawable.ic_section_overview
+            title = "System Overview"
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(
-                H4nYDimensions.SpacingSmall
+                H4nYDimensions.SpacingXSmall
             )
         ) {
-            H4nYCircularGauge(
-                value = null,
-                modifier = Modifier.weight(1f),
+            H4nYMetricCard(
                 label = "CPU",
-                unit = "%",
-                variant = H4nYCircularGaugeVariant.MEDIUM,
-                indicatorColor = colors.primary
+                value = H4nYMetricValue.Unavailable,
+                modifier = Modifier.weight(1f),
+                iconRes = R.drawable.ic_nav_cpu,
+                variant = H4nYMetricCardVariant.COMPACT,
+                accentColor = colors.primary
             )
 
-            H4nYCircularGauge(
-                value = null,
-                modifier = Modifier.weight(1f),
+            H4nYMetricCard(
                 label = "RAM",
-                unit = "%",
-                variant = H4nYCircularGaugeVariant.MEDIUM,
-                indicatorColor = colors.primary
+                value = H4nYMetricValue.Unavailable,
+                modifier = Modifier.weight(1f),
+                iconRes = R.drawable.ic_nav_ram,
+                variant = H4nYMetricCardVariant.COMPACT,
+                accentColor = colors.primary
             )
         }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(
-                H4nYDimensions.SpacingSmall
+                H4nYDimensions.SpacingXSmall
             )
         ) {
-            H4nYCircularGauge(
-                value = null,
-                modifier = Modifier.weight(1f),
+            H4nYMetricCard(
                 label = "Battery",
-                unit = "%",
-                variant = H4nYCircularGaugeVariant.MEDIUM,
-                indicatorColor = semanticColors.success
+                value = H4nYMetricValue.Unavailable,
+                modifier = Modifier.weight(1f),
+                iconRes = R.drawable.ic_nav_battery,
+                variant = H4nYMetricCardVariant.COMPACT,
+                accentColor = semanticColors.success
             )
 
-            H4nYCircularGauge(
-                value = null,
-                modifier = Modifier.weight(1f),
+            H4nYMetricCard(
                 label = "Temperature",
-                unit = "\u00B0C",
-                variant = H4nYCircularGaugeVariant.MEDIUM,
-                indicatorColor = semanticColors.performanceProfile
+                value = H4nYMetricValue.Unavailable,
+                modifier = Modifier.weight(1f),
+                iconRes = R.drawable.ic_metric_temperature,
+                variant = H4nYMetricCardVariant.COMPACT,
+                accentColor = semanticColors.performanceProfile
             )
         }
 
         Text(
             text = "Live monitoring not connected",
-            style = MaterialTheme.typography.labelMedium,
+            style = H4nYTypography.Caption,
             color = colors.onSurfaceVariant
         )
     }
