@@ -18,6 +18,10 @@ enum class KernelNode(
     MEM_INFO("/proc/meminfo", DiagnosticSource.PROCFS),
     UPTIME("/proc/uptime", DiagnosticSource.PROCFS),
     SWAPS("/proc/swaps", DiagnosticSource.PROCFS),
+    SELINUX_ENFORCE(
+        "/sys/fs/selinux/enforce",
+        DiagnosticSource.SYSFS
+    ),
     CPU_ONLINE(
         "/sys/devices/system/cpu/online",
         DiagnosticSource.SYSFS
@@ -36,25 +40,29 @@ class KernelFileReader {
                 0
             )
 
-            val text = FileInputStream(fd).use { input ->
-                val buffer = ByteArray(65537)
-                var count = 0
+            val text = try {
+                FileInputStream(fd).use { input ->
+                    val buffer = ByteArray(65537)
+                    var count = 0
 
-                while (count < buffer.size) {
-                    val read = input.read(
-                        buffer,
-                        count,
-                        buffer.size - count
-                    )
-                    if (read <= 0) break
-                    count += read
+                    while (count < buffer.size) {
+                        val read = input.read(
+                            buffer,
+                            count,
+                            buffer.size - count
+                        )
+                        if (read <= 0) break
+                        count += read
+                    }
+
+                    if (count > 65536) {
+                        throw IOException("Diagnostic read limit exceeded")
+                    }
+
+                    String(buffer, 0, count, Charsets.UTF_8).trim()
                 }
-
-                if (count > 65536) {
-                    throw IOException("Diagnostic read limit exceeded")
-                }
-
-                String(buffer, 0, count, Charsets.UTF_8).trim()
+            } finally {
+                Os.close(fd)
             }
 
             if (text.isEmpty()) {
