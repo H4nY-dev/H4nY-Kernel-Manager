@@ -44,7 +44,7 @@ fun H4nYNavHost(
         composable(
             route = NavigationDestination.RAM.route
         ) {
-            RamScreen()
+            RamScreen(diagnosticViewModel = diagnosticViewModel)
         }
 
         composable(

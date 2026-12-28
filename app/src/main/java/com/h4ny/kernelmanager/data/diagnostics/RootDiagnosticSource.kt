@@ -22,6 +22,47 @@ class RootDiagnosticSource {
         ROOT_IDENTITY("/system/bin/id -u"),
         SELINUX_MODE("/system/bin/getenforce"),
         CPU_STAT("/system/bin/cat /proc/stat"),
+
+        RAM_DETAILS(
+            """
+            [ "${'$'}(/system/bin/id -u)" = "0" ] || exit 1
+
+            emit() {
+                printf '@@%s\n' "${'$'}1"
+                /system/bin/cat "${'$'}2" 2>/dev/null
+                printf '\n@@END\n'
+            }
+
+            emit SWAPS /proc/swaps
+            emit PRESSURE /proc/pressure/memory
+
+            for f in swappiness vfs_cache_pressure \
+                dirty_ratio dirty_background_ratio \
+                dirty_bytes dirty_background_bytes \
+                min_free_kbytes extra_free_kbytes page-cluster
+            do
+                emit "VM:${'$'}f" "/proc/sys/vm/${'$'}f"
+            done
+
+            for z in /sys/block/zram[0-9]*; do
+                [ -d "${'$'}z" ] || continue
+                name=${'$'}{z##*/}
+
+                case "${'$'}name" in
+                    *[!a-z0-9]*) continue ;;
+                esac
+
+                for f in disksize initstate comp_algorithm \
+                    mm_stat max_comp_streams
+                do
+                    emit "ZRAM:${'$'}name:${'$'}f" "${'$'}z/${'$'}f"
+                done
+            done
+
+            printf '@@COMPLETE\n'
+            """.trimIndent()
+        ),
+
         CPU_THERMAL(
             """
             for z in /sys/class/thermal/thermal_zone*; do
@@ -146,6 +187,9 @@ class RootDiagnosticSource {
             )
         }
     }
+
+    internal suspend fun readRamDetails() =
+        readDiagnostic(Operation.RAM_DETAILS)
 
     internal suspend fun readCpuStat() =
         readDiagnostic(Operation.CPU_STAT)
