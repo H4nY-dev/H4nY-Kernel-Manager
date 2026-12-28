@@ -12,7 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import com.h4ny.kernelmanager.ui.components.H4nYScreenLayout
+import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticLayout
+import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticRows
 import com.h4ny.kernelmanager.ui.components.H4nYLineChart
 import com.h4ny.kernelmanager.ui.components.H4nYChartRange
 import com.h4ny.kernelmanager.ui.components.H4nYLineChartVariant
@@ -20,17 +21,15 @@ import com.h4ny.kernelmanager.ui.components.H4nYCircularGauge
 import com.h4ny.kernelmanager.ui.components.H4nYCircularGaugeVariant
 import com.h4ny.kernelmanager.ui.components.H4nYLinearGauge
 import com.h4ny.kernelmanager.ui.components.H4nYLinearGaugeVariant
-import com.h4ny.kernelmanager.ui.components.H4nYEmptyState
-import com.h4ny.kernelmanager.ui.components.H4nYEmptyStateType
-import com.h4ny.kernelmanager.ui.components.H4nYEmptyStateVariant
 
 @Composable
 fun RamScreen(
     modifier: Modifier = Modifier
 ) {
-    H4nYScreenLayout(
+    H4nYDiagnosticLayout(
         title = "RAM",
         subtitle = "Memory monitoring & management",
+        iconRes = R.drawable.ic_nav_ram,
         modifier = modifier
     ) {
         H4nYDiagnosticSection(
@@ -61,14 +60,14 @@ fun RamScreen(
                         label = "Total RAM",
                         value = H4nYMetricValue.Unavailable,
                         modifier = Modifier.weight(1f),
-                        unit = "GB",
+                        unit = "GiB",
                         iconRes = R.drawable.ic_nav_ram
                     )
                     H4nYMetricCard(
                         label = "Used RAM",
                         value = H4nYMetricValue.Unavailable,
                         modifier = Modifier.weight(1f),
-                        unit = "GB",
+                        unit = "GiB",
                         iconRes = R.drawable.ic_nav_ram
                     )
                 }
@@ -82,14 +81,14 @@ fun RamScreen(
                         label = "Available RAM",
                         value = H4nYMetricValue.Unavailable,
                         modifier = Modifier.weight(1f),
-                        unit = "GB",
+                        unit = "GiB",
                         iconRes = R.drawable.ic_nav_ram
                     )
                     H4nYMetricCard(
                         label = "Cached RAM",
                         value = H4nYMetricValue.Unavailable,
                         modifier = Modifier.weight(1f),
-                        unit = "GB",
+                        unit = "GiB",
                         iconRes = R.drawable.ic_nav_ram
                     )
                 }
@@ -107,18 +106,17 @@ fun RamScreen(
             emptyDescription = "Memory history will appear once monitoring is connected."
         )
 
-        H4nYDiagnosticSection(
+        H4nYDiagnosticRows(
             title = "ZRAM",
-            description = "Compression / Disk size / Memory consumption",
-            status = "ZRAM diagnostics not connected",
-            emptyContent = {
-                H4nYEmptyState(
-                    type = H4nYEmptyStateType.NO_DATA,
-                    variant = H4nYEmptyStateVariant.COMPACT,
-                    title = "No ZRAM data available",
-                    description = "ZRAM diagnostics are not connected yet."
-                )
-            }
+            labels = listOf(
+                "Compression algorithm",
+                "Disk size",
+                "Original data size",
+                "Compressed data size",
+                "Memory consumption",
+                "Compression ratio"
+            ),
+            note = "ZRAM diagnostics not connected"
         )
 
         H4nYDiagnosticSection(
@@ -137,10 +135,15 @@ fun RamScreen(
             }
         )
 
-        H4nYDiagnosticSection(
+        H4nYDiagnosticRows(
             title = "Memory Parameters",
-            description = "Swappiness / VFS cache pressure / Dirty ratios",
-            status = "Configuration controls unavailable"
+            labels = listOf(
+                "Swappiness",
+                "VFS cache pressure",
+                "Dirty ratio",
+                "Dirty background ratio"
+            ),
+            note = "Configuration controls unavailable"
         )
     }
 }

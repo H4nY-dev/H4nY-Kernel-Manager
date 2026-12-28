@@ -11,13 +11,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.h4ny.kernelmanager.ui.components.H4nYScreenLayout
+import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticLayout
+import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticRows
 import com.h4ny.kernelmanager.ui.components.H4nYLineChart
 import com.h4ny.kernelmanager.ui.components.H4nYChartRange
 import com.h4ny.kernelmanager.ui.components.H4nYLineChartVariant
 import com.h4ny.kernelmanager.ui.theme.h4nyColors
-import com.h4ny.kernelmanager.ui.components.H4nYLinearGauge
-import com.h4ny.kernelmanager.ui.components.H4nYLinearGaugeVariant
+import com.h4ny.kernelmanager.ui.components.H4nYCircularGauge
+import com.h4ny.kernelmanager.ui.components.H4nYCircularGaugeVariant
+import androidx.compose.ui.Alignment
 import com.h4ny.kernelmanager.ui.components.H4nYEmptyState
 import com.h4ny.kernelmanager.ui.components.H4nYEmptyStateType
 import com.h4ny.kernelmanager.ui.components.H4nYEmptyStateVariant
@@ -26,9 +28,10 @@ import com.h4ny.kernelmanager.ui.components.H4nYEmptyStateVariant
 fun CpuScreen(
     modifier: Modifier = Modifier
 ) {
-    H4nYScreenLayout(
+    H4nYDiagnosticLayout(
         title = "CPU",
         subtitle = "Processor monitoring & configuration",
+        iconRes = R.drawable.ic_nav_cpu,
         modifier = modifier
     ) {
         H4nYDiagnosticSection(
@@ -36,14 +39,18 @@ fun CpuScreen(
             description = "Processor information and utilization",
             status = "Live monitoring not connected",
             emptyContent = {
-                H4nYLinearGauge(
-                    value = null,
-                    label = "CPU Usage",
-                    unit = "%",
-                    variant = H4nYLinearGaugeVariant.STANDARD,
-                    indicatorColor = MaterialTheme.colorScheme.primary,
-                    animate = false
-                )
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    H4nYCircularGauge(
+                        value = null,
+                        label = "CPU Usage",
+                        unit = "%",
+                        variant = H4nYCircularGaugeVariant.LARGE,
+                        indicatorColor = MaterialTheme.colorScheme.primary
+                    )
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -80,16 +87,28 @@ fun CpuScreen(
             emptyDescription = "CPU usage history will appear once monitoring is connected."
         )
 
-        H4nYDiagnosticSection(
+        H4nYDiagnosticRows(
             title = "CPU Clusters",
-            description = "CPU policies and individual core frequencies",
-            status = "CPU topology not detected"
+            labels = listOf(
+                "Processor",
+                "Architecture",
+                "Online cores",
+                "CPU policies",
+                "Cluster frequencies"
+            ),
+            note = "CPU topology not detected"
         )
 
-        H4nYDiagnosticSection(
+        H4nYDiagnosticRows(
             title = "Frequency & Governor",
-            description = "Minimum / Maximum / Governor",
-            status = "Configuration controls unavailable"
+            labels = listOf(
+                "Scaling driver",
+                "Current governor",
+                "Minimum frequency",
+                "Maximum frequency",
+                "Available governors"
+            ),
+            note = "Configuration controls unavailable"
         )
 
         H4nYDiagnosticSection(
@@ -106,10 +125,15 @@ fun CpuScreen(
             }
         )
 
-        H4nYDiagnosticSection(
+        H4nYDiagnosticRows(
             title = "Thermal & Idle",
-            description = "CPU temperature and idle states",
-            status = "Diagnostics not connected"
+            labels = listOf(
+                "CPU temperature",
+                "Thermal status",
+                "Idle states",
+                "Idle residency"
+            ),
+            note = "Read-only diagnostics not connected"
         )
 
         H4nYLineChart(

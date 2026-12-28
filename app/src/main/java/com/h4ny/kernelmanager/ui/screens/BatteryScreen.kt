@@ -11,21 +11,25 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.h4ny.kernelmanager.ui.components.H4nYScreenLayout
+import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticLayout
+import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticRows
 import com.h4ny.kernelmanager.ui.components.H4nYLineChart
 import com.h4ny.kernelmanager.ui.components.H4nYChartRange
 import com.h4ny.kernelmanager.ui.components.H4nYLineChartVariant
-import com.h4ny.kernelmanager.ui.components.H4nYLinearGauge
-import com.h4ny.kernelmanager.ui.components.H4nYLinearGaugeVariant
+import com.h4ny.kernelmanager.ui.components.H4nYCircularGauge
+import com.h4ny.kernelmanager.ui.components.H4nYCircularGaugeVariant
+import androidx.compose.ui.Alignment
 import com.h4ny.kernelmanager.ui.theme.h4nyColors
 
 @Composable
 fun BatteryScreen(
     modifier: Modifier = Modifier
 ) {
-    H4nYScreenLayout(
+    H4nYDiagnosticLayout(
         title = "Battery",
         subtitle = "Battery monitoring & power management",
+        iconRes = R.drawable.ic_nav_battery,
+        accentColor = MaterialTheme.h4nyColors.success,
         modifier = modifier
     ) {
         H4nYDiagnosticSection(
@@ -33,14 +37,18 @@ fun BatteryScreen(
             description = "Level / Temperature / Voltage / Current / Health",
             status = "Battery monitoring not connected",
             emptyContent = {
-                H4nYLinearGauge(
-                    value = null,
-                    label = "Battery Level",
-                    unit = "%",
-                    variant = H4nYLinearGaugeVariant.LARGE,
-                    indicatorColor = MaterialTheme.h4nyColors.success,
-                    animate = false
-                )
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    H4nYCircularGauge(
+                        value = null,
+                        label = "Battery Level",
+                        unit = "%",
+                        variant = H4nYCircularGaugeVariant.LARGE,
+                        indicatorColor = MaterialTheme.h4nyColors.success
+                    )
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -86,10 +94,15 @@ fun BatteryScreen(
             }
         )
 
-        H4nYDiagnosticSection(
+        H4nYDiagnosticRows(
             title = "Charging Information",
-            description = "Power source / Charging status / Charge counter",
-            status = "Charging diagnostics not connected"
+            labels = listOf(
+                "Power source",
+                "Charging status",
+                "Charge counter",
+                "Battery technology"
+            ),
+            note = "Charging diagnostics not connected"
         )
 
         H4nYLineChart(
@@ -104,16 +117,25 @@ fun BatteryScreen(
             emptyDescription = "Battery history will appear here once monitoring is connected."
         )
 
-        H4nYDiagnosticSection(
+        H4nYDiagnosticRows(
             title = "Sleep & Suspend",
-            description = "Uptime / Deep sleep / Suspend statistics",
-            status = "Sleep diagnostics not connected"
+            labels = listOf(
+                "Uptime",
+                "Awake time",
+                "Deep sleep",
+                "Suspend statistics"
+            ),
+            note = "Sleep diagnostics not connected"
         )
 
-        H4nYDiagnosticSection(
+        H4nYDiagnosticRows(
             title = "Thermal Management",
-            description = "Thermal zones / Cooling devices / Thermal status",
-            status = "Read-only diagnostics not connected"
+            labels = listOf(
+                "Thermal status",
+                "Thermal zones",
+                "Cooling devices"
+            ),
+            note = "Read-only diagnostics not connected"
         )
     }
 }
