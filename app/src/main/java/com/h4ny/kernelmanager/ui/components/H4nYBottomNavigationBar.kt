@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +19,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
+import com.h4ny.kernelmanager.ui.theme.H4nYShapes
 import androidx.compose.ui.unit.sp
 import com.h4ny.kernelmanager.ui.navigation.NavigationDestination
 import com.h4ny.kernelmanager.ui.navigation.iconRes
@@ -42,7 +43,7 @@ fun H4nYBottomNavigationBar(
             modifier = Modifier.fillMaxWidth()
         ) {
             HorizontalDivider(
-                thickness = 1.dp,
+                thickness = H4nYDimensions.DividerThickness,
                 color = colors.onSurface.copy(alpha = 0.12f)
             )
 
@@ -95,7 +96,7 @@ private fun NavigationBarItem(
 
     Column(
         modifier = modifier
-            .heightIn(min = 68.dp)
+            .heightIn(min = H4nYDimensions.NavigationItemMinHeight)
             .selectable(
                 selected = selected,
                 onClick = onClick,
@@ -103,7 +104,7 @@ private fun NavigationBarItem(
             )
             .padding(
                 horizontal = 2.dp,
-                vertical = 8.dp
+                vertical = H4nYDimensions.SpacingXSmall
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -114,10 +115,10 @@ private fun NavigationBarItem(
             ),
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(H4nYDimensions.NavigationIconSize)
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(H4nYDimensions.SpacingXXSmall))
 
         Text(
             text = destination.title,
@@ -136,9 +137,9 @@ private fun NavigationBarItem(
 
         Box(
             modifier = Modifier
-                .width(20.dp)
-                .height(3.dp)
-                .clip(RoundedCornerShape(50))
+                .width(H4nYDimensions.NavigationIndicatorWidth)
+                .height(H4nYDimensions.NavigationIndicatorHeight)
+                .clip(H4nYShapes.NavigationIndicator)
                 .background(
                     if (selected) {
                         colors.primary

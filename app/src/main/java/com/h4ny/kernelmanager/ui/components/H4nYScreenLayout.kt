@@ -9,7 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
 
 @Composable
 fun H4nYScreenLayout(
@@ -27,8 +27,8 @@ fun H4nYScreenLayout(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    horizontal = 16.dp,
-                    vertical = 16.dp
+                    horizontal = H4nYDimensions.ScreenHorizontalPadding,
+                    vertical = H4nYDimensions.ScreenVerticalPadding
                 )
         ) {
             Text(
@@ -39,7 +39,7 @@ fun H4nYScreenLayout(
             )
 
             if (!subtitle.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(H4nYDimensions.SpacingXXSmall))
 
                 Text(
                     text = subtitle,
@@ -48,11 +48,11 @@ fun H4nYScreenLayout(
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(H4nYDimensions.ScreenHeaderSpacing))
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(H4nYDimensions.ScreenSectionSpacing),
                 content = content
             )
         }

@@ -1,12 +1,12 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
+import com.h4ny.kernelmanager.ui.components.H4nYcard
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.h4ny.kernelmanager.data.model.ThemeMode
 import com.h4ny.kernelmanager.ui.components.H4nYScreenLayout
+import com.h4ny.kernelmanager.ui.components.H4nYinfoRow
 import com.h4ny.kernelmanager.ui.components.ThemeSelector
 
 @Composable
@@ -101,10 +102,26 @@ fun SettingsScreen(
                 color = colors.onSurface.copy(alpha = 0.12f)
             )
 
-            AboutRow("Developer", "H4nY_dev")
-            AboutRow("Target device", "Onclite")
-            AboutRow("Release channel", "Alpha")
-            AboutRow("Project type", "Open-source project")
+            H4nYinfoRow(
+                label = "Developer",
+                value = "H4nY_dev",
+                showDivider = true
+            )
+            H4nYinfoRow(
+                label = "Target device",
+                value = "Onclite",
+                showDivider = true
+            )
+            H4nYinfoRow(
+                label = "Release channel",
+                value = "Alpha",
+                showDivider = true
+            )
+            H4nYinfoRow(
+                label = "Project type",
+                value = "Open-source project",
+                showDivider = false
+            )
         }
     }
 
@@ -134,52 +151,17 @@ private fun SettingsSection(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surface,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.onSurface
-            )
-
-            content()
-        }
-    }
-}
-
-@Composable
-private fun AboutRow(
-    label: String,
-    value: String
-) {
-    val colors = MaterialTheme.colorScheme
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+    H4nYcard(
+        modifier = modifier,
+        contentSpacing = H4nYDimensions.CardSectionSpacing
     ) {
         Text(
-            text = label,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant
-        )
-
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
             color = colors.onSurface
         )
+
+        content()
     }
 }

@@ -1,15 +1,26 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticSection
+import com.h4ny.kernelmanager.R
+import com.h4ny.kernelmanager.ui.components.H4nYMetricCard
+import com.h4ny.kernelmanager.ui.components.H4nYMetricValue
+import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
+
+
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.h4ny.kernelmanager.ui.components.H4nYScreenLayout
+import com.h4ny.kernelmanager.ui.components.H4nYLineChart
+import com.h4ny.kernelmanager.ui.components.H4nYChartRange
+import com.h4ny.kernelmanager.ui.components.H4nYLineChartVariant
+import com.h4ny.kernelmanager.ui.theme.h4nyColors
+import com.h4ny.kernelmanager.ui.components.H4nYLinearGauge
+import com.h4ny.kernelmanager.ui.components.H4nYLinearGaugeVariant
+import com.h4ny.kernelmanager.ui.components.H4nYEmptyState
+import com.h4ny.kernelmanager.ui.components.H4nYEmptyStateType
+import com.h4ny.kernelmanager.ui.components.H4nYEmptyStateVariant
 
 @Composable
 fun CpuScreen(
@@ -20,76 +31,96 @@ fun CpuScreen(
         subtitle = "Processor monitoring & configuration",
         modifier = modifier
     ) {
-        CpuSection(
+        H4nYDiagnosticSection(
             title = "CPU Overview",
             description = "Processor information and utilization",
-            status = "Live monitoring not connected"
+            status = "Live monitoring not connected",
+            emptyContent = {
+                H4nYLinearGauge(
+                    value = null,
+                    label = "CPU Usage",
+                    unit = "%",
+                    variant = H4nYLinearGaugeVariant.STANDARD,
+                    indicatorColor = MaterialTheme.colorScheme.primary,
+                    animate = false
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        H4nYDimensions.SpacingXSmall
+                    )
+                ) {
+                    H4nYMetricCard(
+                        label = "CPU Frequency",
+                        value = H4nYMetricValue.Unavailable,
+                        modifier = Modifier.weight(1f),
+                        unit = "MHz",
+                        iconRes = R.drawable.ic_nav_cpu
+                    )
+                    H4nYMetricCard(
+                        label = "CPU Temperature",
+                        value = H4nYMetricValue.Unavailable,
+                        modifier = Modifier.weight(1f),
+                        unit = "°C",
+                        iconRes = R.drawable.ic_metric_temperature
+                    )
+                }
+            }
         )
 
-        CpuSection(
+        H4nYLineChart(
+            title = "CPU Usage History",
+            subtitle = "Processor utilization",
+            points = emptyList(),
+            unit = "%",
+            range = H4nYChartRange.Fixed(0f, 100f),
+            variant = H4nYLineChartVariant.MEDIUM,
+            lineColor = MaterialTheme.colorScheme.primary,
+            emptyDescription = "CPU usage history will appear once monitoring is connected."
+        )
+
+        H4nYDiagnosticSection(
             title = "CPU Clusters",
             description = "CPU policies and individual core frequencies",
             status = "CPU topology not detected"
         )
 
-        CpuSection(
+        H4nYDiagnosticSection(
             title = "Frequency & Governor",
             description = "Minimum / Maximum / Governor",
             status = "Configuration controls unavailable"
         )
 
-        CpuSection(
+        H4nYDiagnosticSection(
             title = "CPU Statistics",
             description = "Time in state / Frequency transitions",
-            status = "Statistics not connected"
+            status = "Statistics not connected",
+            emptyContent = {
+                H4nYEmptyState(
+                    type = H4nYEmptyStateType.NO_DATA,
+                    variant = H4nYEmptyStateVariant.COMPACT,
+                    title = "No statistics available",
+                    description = "CPU statistics are not connected yet."
+                )
+            }
         )
 
-        CpuSection(
+        H4nYDiagnosticSection(
             title = "Thermal & Idle",
             description = "CPU temperature and idle states",
             status = "Diagnostics not connected"
         )
-    }
-}
 
-@Composable
-private fun CpuSection(
-    title: String,
-    description: String,
-    status: String,
-    modifier: Modifier = Modifier
-) {
-    val colors = MaterialTheme.colorScheme
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surface,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.onSurface
-            )
-
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant
-            )
-
-            Text(
-                text = status,
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant
-            )
-        }
+        H4nYLineChart(
+            title = "Temperature History",
+            subtitle = "CPU thermal monitoring",
+            points = emptyList(),
+            unit = "\u00b0C",
+            range = H4nYChartRange.Automatic,
+            variant = H4nYLineChartVariant.MEDIUM,
+            lineColor = MaterialTheme.h4nyColors.performanceProfile,
+            emptyDescription = "Temperature history will appear once monitoring is connected."
+        )
     }
 }

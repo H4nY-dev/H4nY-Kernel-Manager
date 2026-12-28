@@ -14,6 +14,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
+import com.h4ny.kernelmanager.ui.theme.H4nYShapes
 import com.h4ny.kernelmanager.data.model.ThemeMode
 
 private data class ThemeOption(
@@ -87,7 +89,7 @@ fun ThemeSelector(
                     .background(
                         MaterialTheme.colorScheme.surface
                     )
-                    .border(1.dp, borderColor, shape)
+                    .border(H4nYDimensions.BorderWidth, borderColor, shape)
                     .selectable(
                         selected = selected,
                         enabled = enabled,
@@ -96,10 +98,10 @@ fun ThemeSelector(
                             onModeSelected(option.mode)
                         }
                     )
-                    .padding(12.dp),
+                    .padding(H4nYDimensions.SpacingSmall),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement =
-                    Arrangement.spacedBy(12.dp)
+                    Arrangement.spacedBy(H4nYDimensions.SpacingSmall)
             ) {
                 ThemePreview(
                     background = option.previewColor,
@@ -115,7 +117,7 @@ fun ThemeSelector(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(H4nYDimensions.SpacingXXSmall))
 
                     Text(
                         text = option.description,
@@ -139,14 +141,14 @@ private fun ThemePreview(
     background: Color,
     accent: Color
 ) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = H4nYShapes.Small
 
     Column(
         modifier = Modifier
             .size(44.dp)
             .clip(shape)
             .background(background)
-            .border(1.dp, Color.Gray, shape)
+            .border(H4nYDimensions.BorderWidth, Color.Gray, shape)
             .padding(7.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {

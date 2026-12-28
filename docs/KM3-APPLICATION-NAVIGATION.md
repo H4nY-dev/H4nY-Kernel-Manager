@@ -158,7 +158,7 @@ Settings screenshot. Scrolling was functionally tested.
 - Kernel configuration controls are unavailable.
 - Kernel profiles are not implemented.
 - Launcher icon is not implemented.
-- FoundationScreen remains as a reference component.
+- FoundationScreen was removed during KM3.3l component integration.
 - Shared card components require consolidation.
 - Full device reboot validation remains deferred.
 - Long-term stability testing remains pending.
