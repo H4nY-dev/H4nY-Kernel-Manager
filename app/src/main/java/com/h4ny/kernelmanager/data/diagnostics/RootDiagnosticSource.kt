@@ -23,6 +23,66 @@ class RootDiagnosticSource {
         SELINUX_MODE("/system/bin/getenforce"),
         CPU_STAT("/system/bin/cat /proc/stat"),
 
+        BATTERY_DETAILS(
+            """
+            [ "${'$'}(/system/bin/id -u)" = "0" ] || exit 1
+
+            emit() {
+                printf '@@%s\n' "${'$'}1"
+                /system/bin/timeout 1 /system/bin/cat "${'$'}2" 2>/dev/null
+                printf '\n@@END\n'
+            }
+
+            BASE=/sys/class/power_supply
+
+            for field in technology charge_counter charge_full \
+                constant_charge_current_max voltage_max \
+                charging_enabled battery_charging_enabled charge_done
+            do
+                emit "BAT:${'$'}field" "${'$'}BASE/battery/${'$'}field"
+            done
+
+            for field in soh cycle_count battery_type; do
+                emit "BMS:${'$'}field" "${'$'}BASE/bms/${'$'}field"
+            done
+
+            for field in present online real_type voltage_now \
+                input_current_now current_max
+            do
+                emit "USB:${'$'}field" "${'$'}BASE/usb/${'$'}field"
+            done
+
+            emit PC:online "${'$'}BASE/pc_port/online"
+
+            emit SUSPEND /sys/kernel/debug/suspend_stats
+
+            for zone in /sys/class/thermal/thermal_zone*; do
+                [ -d "${'$'}zone" ] || continue
+                name="${'$'}(/system/bin/timeout 1 /system/bin/cat "${'$'}zone/type" 2>/dev/null)"
+
+                case "${'$'}name" in
+                    battery|bms|gpu0-usr|cpuss0-usr|pm8953_tz|pmi632_tz|backlight-therm-adc)
+                        id="${'$'}{zone##*thermal_zone}"
+                        printf '@@THERMAL:%s:name\n%s\n@@END\n' "${'$'}id" "${'$'}name"
+                        emit "THERMAL:${'$'}id:temp" "${'$'}zone/temp"
+                        emit "THERMAL:${'$'}id:mode" "${'$'}zone/mode"
+                        ;;
+                esac
+            done
+
+            for device in /sys/class/thermal/cooling_device*; do
+                [ -d "${'$'}device" ] || continue
+                id="${'$'}{device##*cooling_device}"
+
+                emit "COOLING:${'$'}id:type" "${'$'}device/type"
+                emit "COOLING:${'$'}id:cur_state" "${'$'}device/cur_state"
+                emit "COOLING:${'$'}id:max_state" "${'$'}device/max_state"
+            done
+
+            printf '@@COMPLETE\n'
+            """.trimIndent()
+        ),
+
         RAM_DETAILS(
             """
             [ "${'$'}(/system/bin/id -u)" = "0" ] || exit 1
@@ -187,6 +247,9 @@ class RootDiagnosticSource {
             )
         }
     }
+
+    internal suspend fun readBatteryDetails() =
+        readDiagnostic(Operation.BATTERY_DETAILS)
 
     internal suspend fun readRamDetails() =
         readDiagnostic(Operation.RAM_DETAILS)

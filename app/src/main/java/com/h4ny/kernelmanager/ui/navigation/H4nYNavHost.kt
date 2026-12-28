@@ -50,7 +50,7 @@ fun H4nYNavHost(
         composable(
             route = NavigationDestination.BATTERY.route
         ) {
-            BatteryScreen()
+            BatteryScreen(diagnosticViewModel = diagnosticViewModel)
         }
 
         composable(

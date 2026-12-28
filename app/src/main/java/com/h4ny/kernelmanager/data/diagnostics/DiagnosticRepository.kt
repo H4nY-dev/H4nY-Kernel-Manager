@@ -9,6 +9,7 @@ data class DiagnosticSnapshot(
     val cpuOnline: DiagnosticResult<String>,
     val cpu: CpuInformation,
     val ram: RamInformation,
+    val batteryDetails: BatteryDiagnosticInformation,
     val integration:
         DiagnosticResult<KernelIntegrationInformation>
 )
@@ -30,6 +31,7 @@ class DiagnosticRepository(context: Context) {
     private val cpuSource =
         CpuDiagnosticSource(kernelReader, rootSource)
 
+    private val batterySource = BatteryDiagnosticSource(context, rootSource)
     private val ramSource =
         RamDiagnosticSource(kernelReader, rootSource)
 
@@ -71,6 +73,9 @@ class DiagnosticRepository(context: Context) {
                 allowRoot = runtime.rootAccess == RootAccessState.GRANTED
             ),
             ram = ramSource.snapshot(
+                allowRoot = runtime.rootAccess == RootAccessState.GRANTED
+            ),
+            batteryDetails = batterySource.snapshot(
                 allowRoot = runtime.rootAccess == RootAccessState.GRANTED
             ),
             integration = integration
