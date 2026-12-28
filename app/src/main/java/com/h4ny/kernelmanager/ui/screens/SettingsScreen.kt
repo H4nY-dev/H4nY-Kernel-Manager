@@ -1,23 +1,25 @@
 package com.h4ny.kernelmanager.ui.screens
 
-import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
-import com.h4ny.kernelmanager.ui.components.H4nYcard
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.data.model.ThemeMode
-import com.h4ny.kernelmanager.ui.components.H4nYScreenLayout
+import com.h4ny.kernelmanager.ui.components.H4nYDiagnosticLayout
+import com.h4ny.kernelmanager.ui.components.H4nYcard
+import com.h4ny.kernelmanager.ui.components.H4nYcardVariant
 import com.h4ny.kernelmanager.ui.components.H4nYinfoRow
+import com.h4ny.kernelmanager.ui.components.H4nYsectionHeader
 import com.h4ny.kernelmanager.ui.components.ThemeSelector
+import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
+import com.h4ny.kernelmanager.ui.theme.H4nYTypography
 
 @Composable
 fun SettingsScreen(
@@ -29,17 +31,39 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
 
-    H4nYScreenLayout(
+    val versionName = remember(context) {
+        @Suppress("DEPRECATION")
+        context.packageManager
+            .getPackageInfo(context.packageName, 0)
+            .versionName ?: "Unknown"
+    }
+
+    val releaseChannel = when {
+        versionName.contains("alpha", true) -> "Alpha"
+        versionName.contains("beta", true) -> "Beta"
+        versionName.contains("-rc", true) -> "Release Candidate"
+        versionName.contains("stable", true) -> "Stable"
+        else -> "Unknown"
+    }
+
+    H4nYDiagnosticLayout(
         title = "Settings",
         subtitle = "Application preferences & information",
+        iconRes = R.drawable.ic_nav_settings,
         modifier = modifier
     ) {
-        SettingsSection(title = "Appearance") {
+        H4nYsectionHeader(title = "Appearance")
+
+        H4nYcard(
+            variant = H4nYcardVariant.OUTLINED,
+            containerColor = colors.background
+        ) {
             Text(
                 text = "Application theme",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant
+                style = H4nYTypography.CardTitle,
+                color = colors.onSurface
             )
 
             ThemeSelector(
@@ -55,29 +79,32 @@ fun SettingsScreen(
             }
         }
 
-        SettingsSection(title = "Application Preferences") {
-            Text(
-                text = "Additional preferences planned",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant
-            )
-        }
+        H4nYsectionHeader(title = "About")
 
-        SettingsSection(title = "Safety & Diagnostics") {
-            Text(
-                text = "Kernel controls unavailable",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant
-            )
-        }
-
-        SettingsSection(title = "About") {
+        H4nYcard(
+            variant = H4nYcardVariant.OUTLINED,
+            containerColor = colors.background
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(
+                        vertical = H4nYDimensions.SpacingSmall
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(
+                    H4nYDimensions.SpacingXXSmall
+                )
             ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_nav_cpu),
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(
+                        H4nYDimensions.IconXXLarge
+                    )
+                )
+
                 Text(
                     text = "H4nY",
                     style = MaterialTheme.typography.displaySmall,
@@ -88,18 +115,32 @@ fun SettingsScreen(
                 Text(
                     text = "Kernel Manager",
                     style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
                     color = colors.onSurface
                 )
 
                 Text(
-                    text = "v0.1-alpha",
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = "v$versionName \u00B7 H4nY_dev",
+                    style = H4nYTypography.Caption,
+                    textAlign = TextAlign.Center,
                     color = colors.onSurfaceVariant
+                )
+
+                Spacer(
+                    Modifier.height(H4nYDimensions.SpacingSmall)
+                )
+
+                Text(
+                    text = "Designed for Redmi 7.",
+                    style = H4nYTypography.Caption,
+                    textAlign = TextAlign.Center,
+                    color = colors.onSurface
                 )
             }
 
             HorizontalDivider(
-                color = colors.onSurface.copy(alpha = 0.12f)
+                color = colors.outline.copy(alpha = 0.4f)
             )
 
             H4nYinfoRow(
@@ -107,61 +148,74 @@ fun SettingsScreen(
                 value = "H4nY_dev",
                 showDivider = true
             )
+
             H4nYinfoRow(
-                label = "Target device",
-                value = "Onclite",
+                label = "Version",
+                value = "v$versionName",
                 showDivider = true
             )
+
             H4nYinfoRow(
                 label = "Release channel",
-                value = "Alpha",
+                value = releaseChannel,
                 showDivider = true
             )
+
+            H4nYinfoRow(
+                label = "Target device",
+                value = "Redmi 7",
+                showDivider = true
+            )
+
             H4nYinfoRow(
                 label = "Project type",
-                value = "Open-source project",
+                value = "Open-source (planned)",
                 showDivider = false
             )
+
+            HorizontalDivider(
+                color = colors.outline.copy(alpha = 0.4f)
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        vertical = H4nYDimensions.SpacingSmall
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(
+                    H4nYDimensions.SpacingXXSmall
+                )
+            ) {
+                Text(
+                    text = "Built with precision.",
+                    style = H4nYTypography.Caption,
+                    fontWeight = FontWeight.Medium,
+                    color = colors.primary,
+                    textAlign = TextAlign.Center
+                )
+
+                Text(
+                    text = "Developed with passion.",
+                    style = H4nYTypography.Caption,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 
     if (error != null) {
         AlertDialog(
             onDismissRequest = onDismissError,
-            title = {
-                Text("Settings error")
-            },
-            text = {
-                Text(error)
-            },
+            title = { Text("Settings error") },
+            text = { Text(error) },
             confirmButton = {
                 TextButton(onClick = onDismissError) {
                     Text("OK")
                 }
             }
         )
-    }
-}
-
-@Composable
-private fun SettingsSection(
-    title: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-
-    H4nYcard(
-        modifier = modifier,
-        contentSpacing = H4nYDimensions.CardSectionSpacing
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.onSurface
-        )
-
-        content()
     }
 }

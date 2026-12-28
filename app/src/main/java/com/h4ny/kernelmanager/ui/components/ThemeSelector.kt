@@ -5,55 +5,61 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.h4ny.kernelmanager.data.model.ThemeMode
 import com.h4ny.kernelmanager.ui.theme.H4nYDimensions
 import com.h4ny.kernelmanager.ui.theme.H4nYShapes
-import com.h4ny.kernelmanager.data.model.ThemeMode
 
 private data class ThemeOption(
     val mode: ThemeMode,
     val title: String,
     val description: String,
-    val previewColor: Color,
-    val previewAccent: Color
+    val background: Color,
+    val surface: Color,
+    val accent: Color
 )
 
 private val themeOptions = listOf(
     ThemeOption(
         ThemeMode.PURE_BLACK,
-        "Pure Black Theme",
+        "Pure Black",
         "True black - Default",
         Color(0xFF000000),
+        Color(0xFF101010),
         Color(0xFF00D9FF)
     ),
     ThemeOption(
         ThemeMode.DARK,
-        "Dark Theme",
-        "Comfortable dark appearance",
+        "Dark",
+        "Dark appearance",
+        Color(0xFF121212),
         Color(0xFF242424),
         Color(0xFF00D9FF)
     ),
     ThemeOption(
         ThemeMode.WHITE,
-        "White Theme",
-        "Clean and bright appearance",
+        "White",
+        "Light appearance",
         Color(0xFFFFFFFF),
+        Color(0xFFF2F4F6),
         Color(0xFF00758A)
     ),
     ThemeOption(
         ThemeMode.SYSTEM,
-        "System default",
-        "Follow Android system settings",
-        Color(0xFF777777),
-        Color(0xFFFFFFFF)
+        "System",
+        "Follow Android",
+        Color(0xFF242424),
+        Color(0xFF404040),
+        Color(0xFF00D9FF)
     )
 )
 
@@ -64,114 +70,167 @@ fun ThemeSelector(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    Column(
+    val fontScale = LocalDensity.current.fontScale
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .selectableGroup()
     ) {
-        themeOptions.forEach { option ->
-            val selected = selectedMode == option.mode
-            val shape = RoundedCornerShape(14.dp)
+        val singleColumn =
+            maxWidth < 280.dp || fontScale > 1.3f
 
-            val borderColor = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outline.copy(
-                    alpha = 0.4f
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .background(
-                        MaterialTheme.colorScheme.surface
-                    )
-                    .border(H4nYDimensions.BorderWidth, borderColor, shape)
-                    .selectable(
-                        selected = selected,
+        Column(
+            verticalArrangement = Arrangement.spacedBy(
+                H4nYDimensions.SpacingSmall
+            )
+        ) {
+            if (singleColumn) {
+                themeOptions.forEach { option ->
+                    ThemeOptionCard(
+                        option = option,
+                        selected = selectedMode == option.mode,
                         enabled = enabled,
-                        role = Role.RadioButton,
-                        onClick = {
-                            onModeSelected(option.mode)
-                        }
-                    )
-                    .padding(H4nYDimensions.SpacingSmall),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement =
-                    Arrangement.spacedBy(H4nYDimensions.SpacingSmall)
-            ) {
-                ThemePreview(
-                    background = option.previewColor,
-                    accent = option.previewAccent
-                )
-
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = option.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Spacer(Modifier.height(H4nYDimensions.SpacingXXSmall))
-
-                    Text(
-                        text = option.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        onClick = { onModeSelected(option.mode) },
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-
-                RadioButton(
-                    selected = selected,
-                    enabled = enabled,
-                    onClick = null
-                )
+            } else {
+                themeOptions.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(
+                            H4nYDimensions.SpacingSmall
+                        )
+                    ) {
+                        pair.forEach { option ->
+                            ThemeOptionCard(
+                                option = option,
+                                selected = selectedMode == option.mode,
+                                enabled = enabled,
+                                onClick = {
+                                    onModeSelected(option.mode)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ThemePreview(
-    background: Color,
-    accent: Color
+private fun ThemeOptionCard(
+    option: ThemeOption,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val colors = MaterialTheme.colorScheme
+    val shape = H4nYShapes.Medium
+
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(colors.background)
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) colors.primary
+                    else colors.outline.copy(alpha = 0.5f),
+                shape = shape
+            )
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick
+            )
+            .padding(H4nYDimensions.SpacingSmall),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(
+            H4nYDimensions.SpacingXXSmall
+        )
+    ) {
+        ThemePreview(option)
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(
+                H4nYDimensions.SpacingXXSmall
+            )
+        ) {
+            Text(
+                text = option.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+
+            RadioButton(
+                selected = selected,
+                enabled = enabled,
+                onClick = null
+            )
+        }
+
+        Text(
+            text = option.description,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun ThemePreview(option: ThemeOption) {
     val shape = H4nYShapes.Small
 
     Column(
         modifier = Modifier
-            .size(44.dp)
+            .fillMaxWidth()
+            .height(68.dp)
             .clip(shape)
-            .background(background)
-            .border(H4nYDimensions.BorderWidth, Color.Gray, shape)
+            .background(option.background)
+            .border(1.dp, Color.Gray, shape)
             .padding(7.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
+            Modifier
+                .fillMaxWidth(0.55f)
                 .height(5.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(accent)
+                .clip(shape)
+                .background(option.accent)
         )
 
         Box(
-            modifier = Modifier
-                .fillMaxWidth(0.75f)
-                .height(4.dp)
-                .background(Color.Gray)
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .clip(shape)
+                .background(option.surface)
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.5f)
-                .height(4.dp)
-                .background(Color.Gray)
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            repeat(3) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(12.dp)
+                        .clip(shape)
+                        .background(option.surface)
+                )
+            }
+        }
     }
 }
