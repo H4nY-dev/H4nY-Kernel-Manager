@@ -413,4 +413,26 @@
     <string name="monitoring_settings_save_failed">Unable to save monitoring settings.</string>
     <string name="monitoring_start_on_boot">Start after reboot</string>
     <string name="monitoring_start_on_boot_hint">Automatically start background monitoring after device restart.</string>
+    <string name="profile_checking">Checking CPU policies…</string>
+    <string name="profile_observed">Last verified profile: %1$s</string>
+    <string name="profile_observed_custom">Last verified settings: custom</string>
+    <string name="profile_policy_range">Policy %1$d: %2$d–%3$d kHz · %4$s</string>
+    <string name="profile_check">Check current settings</string>
+    <string name="profile_restore">Restore original CPU settings</string>
+    <string name="profile_no_enforcement">Profiles are applied once. Android or other tools may change the settings. Nothing is applied automatically at boot.</string>
+    <string name="profile_confirm_title">Apply %1$s?</string>
+    <string name="profile_confirm_body">Apply these CPU limits and governors? The original settings will be saved for this boot session.</string>
+    <string name="profile_performance_warning">Higher minimum frequencies may increase power use and temperature. No thermal limits are changed.</string>
+    <string name="profile_apply">Apply</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_restore_confirm">Restore the CPU settings saved before the first profile change in this boot session?</string>
+    <string name="profile_applied">Profile applied and verified by read-back.</string>
+    <string name="profile_already_matches">The CPU settings already match this profile.</string>
+    <string name="profile_restored">Original settings restored and verified.</string>
+    <string name="profile_invalid_target">The requested settings are not supported. No change was made.</string>
+    <string name="profile_rolled_back">Operation failed. The settings before this operation were restored and verified.</string>
+    <string name="profile_rollback_uncertain">The result could not be verified. Further profile changes are blocked. Check the current values and restore the original settings.</string>
+    <string name="profile_recovery_required">Recovery required. Restore the saved original settings before applying another profile.</string>
+    <string name="profile_no_original">No original settings are saved for this boot session.</string>
+    <string name="profile_storage_error">Recovery storage could not be verified. CPU controls are blocked until the saved state can be checked. Check current settings; do not assume recovery has succeeded.</string>
 </resources>

@@ -2,6 +2,13 @@ package com.h4ny.kernelmanager.ui.diagnostics
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.h4ny.kernelmanager.data.diagnostics.*
+import com.h4ny.kernelmanager.data.profiles.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import com.h4ny.kernelmanager.H4nYApplication
 import com.h4ny.kernelmanager.data.monitoring.MonitoringMetric
 import com.h4ny.kernelmanager.data.monitoring.MonitoringSample
@@ -26,11 +33,66 @@ class DiagnosticViewModel(
         (application as H4nYApplication).monitoringController
 
     private val foregroundOwner = Any()
+    private val profileEngine by lazy {
+        (application as H4nYApplication).cpuProfileEngine
+    }
+    private val _profiles = MutableStateFlow(CpuProfilesUiState())
+    internal val profiles = _profiles.asStateFlow()
+
+    private fun profilesAvailable(): Boolean {
+        val current = state.value
+        val integration = (current.snapshot?.integration as? DiagnosticResult.Available)?.value
+            ?: return false
+        return _profiles.value.foreground && !current.isRefreshing &&
+            !current.isVerifyingRoot && integration.rootAccess == RootAccessState.GRANTED &&
+            integration.compatibility == KernelCompatibility.COMPATIBLE &&
+            integration.device == "onclite" && integration.kernelRelease == PROFILE_KERNEL &&
+            (integration.selinux as? DiagnosticResult.Available)?.value == SelinuxState.ENFORCING
+    }
+
+    internal fun refreshProfiles() = runProfileAction(null)
+    internal fun applyProfile(profile: CpuProfile) {
+        val inspection = _profiles.value.inspection ?: return
+        if (inspection.recoveryRequired || inspection.storageError ||
+            inspection.snapshot == null) return
+        runProfileAction { profileEngine.apply(profile) }
+    }
+
+    internal fun restoreProfile() {
+        if (_profiles.value.inspection?.canRestore != true) return
+        runProfileAction { profileEngine.restoreOriginal() }
+    }
+
+    private fun runProfileAction(action: (suspend () -> CpuProfileResult)?) {
+        if (!profilesAvailable() || _profiles.value.busy) return
+        _profiles.value = _profiles.value.copy(busy = true, result = null)
+        viewModelScope.launch {
+            try {
+                val result = action?.invoke()
+                val inspection = profileEngine.inspect()
+                _profiles.value = _profiles.value.copy(
+                    inspection = inspection,
+                    result = result?.status
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _profiles.value = _profiles.value.copy(
+                    inspection = null, result = CpuProfileStatus.UNAVAILABLE
+                )
+            } finally {
+                _profiles.value = _profiles.value.copy(busy = false)
+            }
+        }
+    }
 
     val state: StateFlow<DiagnosticUiState> =
         controller.state
 
     fun setMonitoringForeground(active: Boolean) {
+        if (_profiles.value.foreground != active) {
+            _profiles.value = _profiles.value.copy(foreground = active, inspection = null)
+        }
         controller.setForegroundOwner(
             foregroundOwner,
             active
@@ -73,6 +135,13 @@ class DiagnosticViewModel(
         super.onCleared()
     }
 }
+
+internal data class CpuProfilesUiState(
+    val foreground: Boolean = false,
+    val busy: Boolean = false,
+    val inspection: CpuProfileInspection? = null,
+    val result: CpuProfileStatus? = null
+)
 
 /**
  * Only expose the values a given screen/section actually consumes.

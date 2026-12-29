@@ -37,3 +37,6 @@ Thumbs.db
 
 # Local development media and archives
 /media/
+
+# Local source archives and pre-patch backups
+/archives/

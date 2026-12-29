@@ -1,6 +1,12 @@
 package com.h4ny.kernelmanager.data.diagnostics
 
 import android.os.SystemClock
+import com.h4ny.kernelmanager.data.profiles.CpuPolicyId
+import com.h4ny.kernelmanager.data.profiles.CpuProfileShell
+import com.h4ny.kernelmanager.data.profiles.CpuProfileSnapshot
+import com.h4ny.kernelmanager.data.profiles.CpuSettingField
+import com.h4ny.kernelmanager.data.profiles.CpuSettings
+import com.h4ny.kernelmanager.data.profiles.CpuWriteResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -165,6 +171,11 @@ class RootDiagnosticSource {
 
     private suspend fun execute(
         operation: Operation
+    ): CommandResult? = executeCommand(operation.command)
+
+    // Private executor; only fixed diagnostic commands and validated CPU settings use it.
+    private suspend fun executeCommand(
+        command: String
     ): CommandResult? = withContext(Dispatchers.IO) {
 
         val deadline =
@@ -174,7 +185,7 @@ class RootDiagnosticSource {
             ProcessBuilder(
                 "/system/bin/su",
                 "-c",
-                operation.command
+                command
             )
                 .redirectErrorStream(true)
                 .start()
@@ -287,6 +298,28 @@ class RootDiagnosticSource {
             output = result?.output.orEmpty(),
             sampledAtElapsedMs = SystemClock.elapsedRealtime()
         )
+    }
+
+    internal suspend fun readCpuProfileSnapshot(): CpuProfileSnapshot? {
+        val result = executeCommand(CpuProfileShell.readCommand) ?: return null
+        return if (result.exitCode == 0) CpuProfileShell.parse(result.output) else null
+    }
+
+    internal suspend fun writeCpuProfileSetting(
+        bootId: String,
+        policy: CpuPolicyId,
+        expected: CpuSettings,
+        field: CpuSettingField,
+        value: String
+    ): CpuWriteResult {
+        val command = CpuProfileShell.writeCommand(bootId, policy, expected, field, value)
+            ?: return CpuWriteResult.REJECTED
+        val result = executeCommand(command) ?: return CpuWriteResult.UNKNOWN
+        return when {
+            result.exitCode == 0 && result.output == "VERIFIED" -> CpuWriteResult.VERIFIED
+            result.exitCode == 20 -> CpuWriteResult.REJECTED
+            else -> CpuWriteResult.UNKNOWN
+        }
     }
 
     // Startup verification or explicit user recheck.

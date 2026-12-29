@@ -135,7 +135,15 @@ fun DashboardScreen(
                 )
             }
 
-            PerformanceProfilesSection()
+            H4nYCpuProfiles(
+                viewModel = diagnosticViewModel,
+                allowed = !busy &&
+                    integration?.rootAccess == RootAccessState.GRANTED &&
+                    integration.compatibility == KernelCompatibility.COMPATIBLE &&
+                    integration.device == "onclite" &&
+                    integration.kernelRelease == com.h4ny.kernelmanager.data.profiles.PROFILE_KERNEL &&
+                    integration.selinux.availableValue() == SelinuxState.ENFORCING
+            )
 
             RootIntegrationSection(
                 integration = integration,
@@ -247,32 +255,6 @@ private fun KernelCard(
                 )
             )
         }
-    }
-}
-
-@Composable
-private fun PerformanceProfilesSection() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(
-            H4nYDimensions.SpacingXSmall
-        )
-    ) {
-        H4nYsectionHeader(
-            title = stringResource(R.string.dashboard_profiles)
-        )
-
-        H4nYProfileGroup(
-            stateFor = {
-                H4nYProfileState.UNAVAILABLE
-            }
-        )
-
-        Text(
-            text = stringResource(R.string.dashboard_profiles_unavailable),
-            style = H4nYTypography.Caption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 

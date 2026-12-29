@@ -396,4 +396,26 @@
     <string name="monitoring_settings_save_failed">Nastavení monitoringu se nepodařilo uložit.</string>
     <string name="monitoring_start_on_boot">Spustit po restartu</string>
     <string name="monitoring_start_on_boot_hint">Automaticky spustit monitorování na pozadí po restartu zařízení.</string>
+    <string name="profile_checking">Ověřování nastavení CPU…</string>
+    <string name="profile_observed">Naposledy ověřený profil: %1$s</string>
+    <string name="profile_observed_custom">Naposledy ověřené nastavení: vlastní</string>
+    <string name="profile_policy_range">Policy %1$d: %2$d–%3$d kHz · %4$s</string>
+    <string name="profile_check">Ověřit aktuální nastavení</string>
+    <string name="profile_restore">Obnovit původní nastavení CPU</string>
+    <string name="profile_no_enforcement">Profily se aplikují jednorázově. Android nebo jiné nástroje mohou nastavení změnit. Po startu systému se nic automaticky neaplikuje.</string>
+    <string name="profile_confirm_title">Použít profil %1$s?</string>
+    <string name="profile_confirm_body">Použít tyto limity CPU a governory? Původní nastavení bude uloženo pro aktuální běh systému.</string>
+    <string name="profile_performance_warning">Vyšší minimální frekvence mohou zvýšit spotřebu a teplotu. Teplotní limity se nemění.</string>
+    <string name="profile_apply">Použít</string>
+    <string name="profile_cancel">Zrušit</string>
+    <string name="profile_restore_confirm">Obnovit nastavení CPU uložené před první změnou profilu v aktuálním běhu systému?</string>
+    <string name="profile_applied">Profil byl použit a ověřen zpětným čtením.</string>
+    <string name="profile_already_matches">Nastavení CPU již odpovídá tomuto profilu.</string>
+    <string name="profile_restored">Původní nastavení bylo obnoveno a ověřeno.</string>
+    <string name="profile_invalid_target">Požadované hodnoty nejsou podporovány. Žádná změna neproběhla.</string>
+    <string name="profile_rolled_back">Operace selhala. Nastavení před touto operací bylo obnoveno a ověřeno.</string>
+    <string name="profile_rollback_uncertain">Výsledek nelze ověřit. Další změny profilů jsou blokovány. Ověř aktuální hodnoty a obnov původní nastavení.</string>
+    <string name="profile_recovery_required">Je nutná obnova. Před použitím dalšího profilu obnov uložené původní nastavení.</string>
+    <string name="profile_no_original">Pro aktuální běh systému není uloženo původní nastavení.</string>
+    <string name="profile_storage_error">Uložené údaje pro obnovu nelze ověřit. Ovládání CPU je blokováno do ověření uloženého stavu. Zkontroluj aktuální hodnoty; obnova nemusí být dokončena.</string>
 </resources>
