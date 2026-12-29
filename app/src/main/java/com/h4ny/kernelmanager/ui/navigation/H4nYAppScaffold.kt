@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import com.h4ny.kernelmanager.data.monitoring.MonitoringTarget
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -32,6 +34,27 @@ fun H4nYAppScaffold(
         NavigationDestination.fromRoute(
             backStackEntry?.destination?.route
         ) ?: NavigationDestination.DEFAULT
+
+    LaunchedEffect(selectedDestination) {
+        diagnosticViewModel.setMonitoringTarget(
+            when (selectedDestination) {
+                NavigationDestination.DASHBOARD ->
+                    MonitoringTarget.DASHBOARD
+
+                NavigationDestination.CPU ->
+                    MonitoringTarget.CPU
+
+                NavigationDestination.RAM ->
+                    MonitoringTarget.RAM
+
+                NavigationDestination.BATTERY ->
+                    MonitoringTarget.BATTERY
+
+                NavigationDestination.SETTINGS ->
+                    MonitoringTarget.SETTINGS
+            }
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

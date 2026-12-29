@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -297,12 +298,14 @@ private fun formatGaugeValue(
     value: Float,
     unit: String?
 ): String {
-    val formatted = NumberFormat.getNumberInstance(
-            LocalConfiguration.current.locales[0]
-        ).apply {
-        maximumFractionDigits = 2
-        minimumFractionDigits = 0
-    }.format(value.toDouble())
+    val locale = LocalConfiguration.current.locales[0]
+    val format = remember(locale) {
+        NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = 2
+            minimumFractionDigits = 0
+        }
+    }
+    val formatted = format.format(value.toDouble())
 
     return if (unit.isNullOrBlank()) {
         formatted

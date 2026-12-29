@@ -1,6 +1,7 @@
 package com.h4ny.kernelmanager.ui.localization
 
 import android.content.res.Configuration
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -26,6 +27,12 @@ internal fun H4nYLocalization(
     onLanguageSelected: (LanguageMode) -> Unit,
     content: @Composable () -> Unit
 ) {
+    val activityResultRegistryOwner = requireNotNull(
+        LocalActivityResultRegistryOwner.current
+    ) {
+        "H4nYLocalization requires an ActivityResultRegistryOwner"
+    }
+
     val context = LocalContext.current
     val currentConfiguration = LocalConfiguration.current
 
@@ -49,6 +56,8 @@ internal fun H4nYLocalization(
     }
 
     CompositionLocalProvider(
+        LocalActivityResultRegistryOwner provides
+            activityResultRegistryOwner,
         LocalConfiguration provides configuration,
         LocalContext provides localizedContext,
         LocalLanguageSelection provides LanguageSelection(

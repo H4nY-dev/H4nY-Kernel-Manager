@@ -1,6 +1,10 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.components.H4nYMonitoringControls
+import com.h4ny.kernelmanager.data.monitoring.MonitoringMetric
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,6 +18,8 @@ import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.data.diagnostics.*
 import com.h4ny.kernelmanager.ui.components.*
 import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
+import com.h4ny.kernelmanager.ui.diagnostics.collectSelection
+import com.h4ny.kernelmanager.ui.diagnostics.collectScreenStatus
 import java.text.NumberFormat
 
 @Composable
@@ -21,13 +27,14 @@ fun RamScreen(
     diagnosticViewModel: DiagnosticViewModel,
     modifier: Modifier = Modifier
 ) {
-    val state by diagnosticViewModel.state.collectAsState()
-    val snapshot = state.snapshot
-    val ram = snapshot?.ram
+    val scrollState = rememberScrollState()
+    val state by diagnosticViewModel.collectScreenStatus()
+    val selected by diagnosticViewModel.collectSelection(scrollState) {
+        it.snapshot?.ram to
+            (it.snapshot?.memory as? DiagnosticResult.Available)?.value
+    }
+    val (ram, memory) = selected
     val details = ram?.memory
-    val memory = (
-        snapshot?.memory as? DiagnosticResult.Available
-    )?.value
 
     val total = memory?.totalBytes
     val available = memory?.availableBytes
@@ -55,7 +62,7 @@ fun RamScreen(
         when {
             busy -> R.string.ram_refreshing
             state.hasError -> R.string.ram_read_error
-            snapshot == null -> R.string.common_na
+            !state.hasSnapshot -> R.string.common_na
             else -> R.string.ram_snapshot_status
         }
     )
@@ -64,264 +71,297 @@ fun RamScreen(
         title = stringResource(R.string.nav_ram),
         subtitle = stringResource(R.string.ram_subtitle),
         iconRes = R.drawable.ic_nav_ram,
-        modifier = modifier
+        modifier = modifier,
+        scrollState = scrollState
     ) {
-        H4nYDiagnosticSection(
-            title = stringResource(R.string.ram_overview),
-            description = stringResource(R.string.ram_description),
-            status = status,
-            emptyContent = {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    H4nYCircularGauge(
-                        value = usage?.toFloat(),
-                        label = stringResource(R.string.ram_usage),
-                        unit = "%",
-                        variant = H4nYCircularGaugeVariant.LARGE
+        androidx.compose.runtime.key("overview") {
+            H4nYDiagnosticSection(
+                title = stringResource(R.string.ram_overview),
+                description = stringResource(R.string.ram_description),
+                status = status,
+                emptyContent = {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        H4nYCircularGauge(
+                            value = usage?.toFloat(),
+                            label = stringResource(R.string.ram_usage),
+                            unit = "%",
+                            variant = H4nYCircularGaugeVariant.LARGE
+                        )
+                    }
+
+                    H4nYResponsiveMetricPair(
+                        first = {
+                            RamMetric(R.string.ram_total, total)
+                        },
+                        second = {
+                            RamMetric(R.string.ram_used, used)
+                        }
+                    )
+
+                    H4nYResponsiveMetricPair(
+                        first = {
+                            RamMetric(R.string.ram_available, available)
+                        },
+                        second = {
+                            RamMetric(
+                                R.string.ram_cached,
+                                details?.cachedBytes
+                            )
+                        }
                     )
                 }
+            )
+        }
 
-                H4nYResponsiveMetricPair(
-                    first = {
-                        RamMetric(R.string.ram_total, total)
-                    },
-                    second = {
-                        RamMetric(R.string.ram_used, used)
+        androidx.compose.runtime.key("status") {
+            Text(
+                status,
+                style = MaterialTheme.typography.labelMedium
+            )
+        }
+
+        androidx.compose.runtime.key("refresh") {
+            OutlinedButton(
+                onClick = diagnosticViewModel::refresh,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    stringResource(
+                        if (busy) R.string.ram_refreshing
+                        else R.string.ram_refresh
+                    )
+                )
+            }
+        }
+
+        androidx.compose.runtime.key("note") {
+            Text(
+                stringResource(R.string.ram_snapshot_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        androidx.compose.runtime.key("zram") {
+            RamSection(stringResource(R.string.ram_zram)) {
+                if (ram?.zram.isNullOrEmpty()) {
+                    Text(stringResource(R.string.common_na))
+                    Text(
+                        stringResource(R.string.ram_root_note),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                } else {
+                    ram?.zram?.forEach { zram ->
+                        key(zram.deviceName) {
+                            ZramCard(zram, ram.swapDevices)
+                        }
                     }
+                }
+            }
+        }
+
+        androidx.compose.runtime.key("swap") {
+            RamSection(stringResource(R.string.ram_swap)) {
+                H4nYLinearGauge(
+                    value = details?.swapUsagePercent?.toFloat(),
+                    label = stringResource(R.string.ram_swap_usage),
+                    unit = "%",
+                    animate = false
                 )
 
+                RamRow(
+                    R.string.ram_swap_total,
+                    ramBytes(details?.swapTotalBytes)
+                )
+                RamRow(
+                    R.string.ram_swap_used,
+                    ramBytes(details?.swapUsedBytes)
+                )
+                RamRow(
+                    R.string.ram_swap_free,
+                    ramBytes(details?.swapFreeBytes)
+                )
+
+                HorizontalDivider()
+
+                Text(
+                    stringResource(R.string.ram_swap_devices),
+                    style = MaterialTheme.typography.titleSmall
+                )
+
+                val devices = ram?.swapDevices
+
+                when {
+                    devices == null ->
+                        Text(stringResource(R.string.common_na))
+
+                    devices.isEmpty() ->
+                        Text(stringResource(R.string.ram_no_swap))
+
+                    else -> devices.forEach { device ->
+                        Text(
+                            device.path,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+
+                        RamRow(
+                            R.string.ram_swap_type,
+                            device.type
+                        )
+                        RamRow(
+                            R.string.ram_swap_priority,
+                            device.priority.toString()
+                        )
+                        RamRow(
+                            R.string.ram_swap_total,
+                            ramBytes(device.totalBytes)
+                        )
+                        RamRow(
+                            R.string.ram_swap_used,
+                            ramBytes(device.usedBytes)
+                        )
+                    }
+                }
+            }
+        }
+
+        androidx.compose.runtime.key("pressure") {
+            RamSection(stringResource(R.string.ram_pressure)) {
                 H4nYResponsiveMetricPair(
                     first = {
-                        RamMetric(R.string.ram_available, available)
+                        PressureMetric(
+                            R.string.ram_pressure_some,
+                            ram?.pressure?.some?.average10
+                        )
                     },
                     second = {
-                        RamMetric(
-                            R.string.ram_cached,
-                            details?.cachedBytes
+                        PressureMetric(
+                            R.string.ram_pressure_full,
+                            ram?.pressure?.full?.average10
                         )
                     }
                 )
-            }
-        )
 
-        Text(
-            status,
-            style = MaterialTheme.typography.labelMedium
-        )
-
-        OutlinedButton(
-            onClick = diagnosticViewModel::refresh,
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                stringResource(
-                    if (busy) R.string.ram_refreshing
-                    else R.string.ram_refresh
+                PressureRows(
+                    R.string.ram_pressure_some,
+                    ram?.pressure?.some
                 )
-            )
-        }
 
-        Text(
-            stringResource(R.string.ram_snapshot_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+                HorizontalDivider()
 
-        RamSection(stringResource(R.string.ram_zram)) {
-            if (ram?.zram.isNullOrEmpty()) {
-                Text(stringResource(R.string.common_na))
+                PressureRows(
+                    R.string.ram_pressure_full,
+                    ram?.pressure?.full
+                )
+
                 Text(
-                    stringResource(R.string.ram_root_note),
+                    stringResource(R.string.ram_pressure_note),
                     style = MaterialTheme.typography.bodySmall
                 )
-            } else {
-                ram?.zram?.forEach { zram ->
-                    key(zram.deviceName) {
-                        ZramCard(zram, ram.swapDevices)
-                    }
-                }
             }
         }
 
-        RamSection(stringResource(R.string.ram_swap)) {
-            H4nYLinearGauge(
-                value = details?.swapUsagePercent?.toFloat(),
-                label = stringResource(R.string.ram_swap_usage),
+        androidx.compose.runtime.key("details") {
+            RamExpandableSection(
+                title = R.string.ram_details,
+                expandLabel = R.string.ram_expand_details,
+                collapseLabel = R.string.ram_collapse_details
+            ) {
+                RamRow(R.string.ram_free, ramBytes(details?.freeBytes))
+                RamRow(R.string.ram_buffers, ramBytes(details?.buffersBytes))
+                RamRow(R.string.ram_cached, ramBytes(details?.cachedBytes))
+                RamRow(R.string.ram_anonymous, ramBytes(details?.anonymousBytes))
+                RamRow(R.string.ram_shared, ramBytes(details?.sharedBytes))
+                RamRow(R.string.ram_slab, ramBytes(details?.slabBytes))
+                RamRow(R.string.ram_reclaimable, ramBytes(details?.reclaimableBytes))
+                RamRow(R.string.ram_unreclaimable, ramBytes(details?.unreclaimableBytes))
+                RamRow(R.string.ram_swap_cached, ramBytes(details?.swapCachedBytes))
+                RamRow(R.string.ram_kernel_stack, ramBytes(details?.kernelStackBytes))
+                RamRow(R.string.ram_page_tables, ramBytes(details?.pageTablesBytes))
+            }
+        }
+
+        androidx.compose.runtime.key("parameters") {
+            RamExpandableSection(
+                title = R.string.ram_parameters,
+                expandLabel = R.string.ram_expand_parameters,
+                collapseLabel = R.string.ram_collapse_parameters
+            ) {
+                val vm = ram?.vmParameters
+
+                RamRow(
+                    R.string.ram_swappiness,
+                    ramInteger(vm?.get("swappiness"))
+                )
+                RamRow(
+                    R.string.ram_vfs_pressure,
+                    ramInteger(vm?.get("vfs_cache_pressure"))
+                )
+                RamRow(
+                    R.string.ram_dirty_ratio,
+                    ramNumber(vm?.get("dirty_ratio")?.toDouble(), "%")
+                )
+                RamRow(
+                    R.string.ram_dirty_background_ratio,
+                    ramNumber(vm?.get("dirty_background_ratio")?.toDouble(), "%")
+                )
+                RamRow(
+                    R.string.ram_dirty_bytes,
+                    ramInteger(vm?.get("dirty_bytes"), "B")
+                )
+                RamRow(
+                    R.string.ram_dirty_background_bytes,
+                    ramInteger(vm?.get("dirty_background_bytes"), "B")
+                )
+                RamRow(
+                    R.string.ram_min_free,
+                    ramInteger(vm?.get("min_free_kbytes"), "KiB")
+                )
+                RamRow(
+                    R.string.ram_extra_free,
+                    ramInteger(vm?.get("extra_free_kbytes"), "KiB")
+                )
+                RamRow(
+                    R.string.ram_page_cluster,
+                    ramInteger(vm?.get("page-cluster"))
+                )
+            }
+        }
+
+        androidx.compose.runtime.key("monitoring") {
+            H4nYMonitoringControls(
+                viewModel = diagnosticViewModel,
+                onPauseChanged =
+                    diagnosticViewModel::setMonitoringPaused
+            )
+        }
+
+        androidx.compose.runtime.key("usage-chart") {
+            H4nYLineChart(
+                title = stringResource(R.string.ram_history),
+                subtitle = stringResource(R.string.ram_utilization),
+                points = monitoringChartPoints(
+                    diagnosticViewModel, MonitoringMetric.RAM_USAGE, scrollState
+                ),
                 unit = "%",
-                animate = false
+                range = H4nYChartRange.Fixed(0f, 100f),
+                variant = H4nYLineChartVariant.MEDIUM,
+                lineColor = MaterialTheme.colorScheme.primary,
+                emptyDescription = stringResource(R.string.ram_history_empty)
             )
+        }
 
-            RamRow(
-                R.string.ram_swap_total,
-                ramBytes(details?.swapTotalBytes)
-            )
-            RamRow(
-                R.string.ram_swap_used,
-                ramBytes(details?.swapUsedBytes)
-            )
-            RamRow(
-                R.string.ram_swap_free,
-                ramBytes(details?.swapFreeBytes)
-            )
-
-            HorizontalDivider()
-
+        androidx.compose.runtime.key("source") {
             Text(
-                stringResource(R.string.ram_swap_devices),
-                style = MaterialTheme.typography.titleSmall
-            )
-
-            val devices = ram?.swapDevices
-
-            when {
-                devices == null ->
-                    Text(stringResource(R.string.common_na))
-
-                devices.isEmpty() ->
-                    Text(stringResource(R.string.ram_no_swap))
-
-                else -> devices.forEach { device ->
-                    Text(
-                        device.path,
-                        style = MaterialTheme.typography.titleSmall
-                    )
-
-                    RamRow(
-                        R.string.ram_swap_type,
-                        device.type
-                    )
-                    RamRow(
-                        R.string.ram_swap_priority,
-                        device.priority.toString()
-                    )
-                    RamRow(
-                        R.string.ram_swap_total,
-                        ramBytes(device.totalBytes)
-                    )
-                    RamRow(
-                        R.string.ram_swap_used,
-                        ramBytes(device.usedBytes)
-                    )
-                }
-            }
-        }
-
-        RamSection(stringResource(R.string.ram_pressure)) {
-            H4nYResponsiveMetricPair(
-                first = {
-                    PressureMetric(
-                        R.string.ram_pressure_some,
-                        ram?.pressure?.some?.average10
-                    )
-                },
-                second = {
-                    PressureMetric(
-                        R.string.ram_pressure_full,
-                        ram?.pressure?.full?.average10
-                    )
-                }
-            )
-
-            PressureRows(
-                R.string.ram_pressure_some,
-                ram?.pressure?.some
-            )
-
-            HorizontalDivider()
-
-            PressureRows(
-                R.string.ram_pressure_full,
-                ram?.pressure?.full
-            )
-
-            Text(
-                stringResource(R.string.ram_pressure_note),
-                style = MaterialTheme.typography.bodySmall
+                stringResource(R.string.ram_source_android),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-
-        RamExpandableSection(
-            title = R.string.ram_details,
-            expandLabel = R.string.ram_expand_details,
-            collapseLabel = R.string.ram_collapse_details
-        ) {
-            RamRow(R.string.ram_free, ramBytes(details?.freeBytes))
-            RamRow(R.string.ram_buffers, ramBytes(details?.buffersBytes))
-            RamRow(R.string.ram_cached, ramBytes(details?.cachedBytes))
-            RamRow(R.string.ram_anonymous, ramBytes(details?.anonymousBytes))
-            RamRow(R.string.ram_shared, ramBytes(details?.sharedBytes))
-            RamRow(R.string.ram_slab, ramBytes(details?.slabBytes))
-            RamRow(R.string.ram_reclaimable, ramBytes(details?.reclaimableBytes))
-            RamRow(R.string.ram_unreclaimable, ramBytes(details?.unreclaimableBytes))
-            RamRow(R.string.ram_swap_cached, ramBytes(details?.swapCachedBytes))
-            RamRow(R.string.ram_kernel_stack, ramBytes(details?.kernelStackBytes))
-            RamRow(R.string.ram_page_tables, ramBytes(details?.pageTablesBytes))
-        }
-
-        RamExpandableSection(
-            title = R.string.ram_parameters,
-            expandLabel = R.string.ram_expand_parameters,
-            collapseLabel = R.string.ram_collapse_parameters
-        ) {
-            val vm = ram?.vmParameters
-
-            RamRow(
-                R.string.ram_swappiness,
-                ramInteger(vm?.get("swappiness"))
-            )
-            RamRow(
-                R.string.ram_vfs_pressure,
-                ramInteger(vm?.get("vfs_cache_pressure"))
-            )
-            RamRow(
-                R.string.ram_dirty_ratio,
-                ramNumber(vm?.get("dirty_ratio")?.toDouble(), "%")
-            )
-            RamRow(
-                R.string.ram_dirty_background_ratio,
-                ramNumber(vm?.get("dirty_background_ratio")?.toDouble(), "%")
-            )
-            RamRow(
-                R.string.ram_dirty_bytes,
-                ramInteger(vm?.get("dirty_bytes"), "B")
-            )
-            RamRow(
-                R.string.ram_dirty_background_bytes,
-                ramInteger(vm?.get("dirty_background_bytes"), "B")
-            )
-            RamRow(
-                R.string.ram_min_free,
-                ramInteger(vm?.get("min_free_kbytes"), "KiB")
-            )
-            RamRow(
-                R.string.ram_extra_free,
-                ramInteger(vm?.get("extra_free_kbytes"), "KiB")
-            )
-            RamRow(
-                R.string.ram_page_cluster,
-                ramInteger(vm?.get("page-cluster"))
-            )
-        }
-
-        H4nYLineChart(
-            title = stringResource(R.string.ram_history),
-            subtitle = stringResource(R.string.ram_utilization),
-            points = emptyList(),
-            unit = "%",
-            range = H4nYChartRange.Fixed(0f, 100f),
-            variant = H4nYLineChartVariant.MEDIUM,
-            lineColor = MaterialTheme.colorScheme.primary,
-            emptyDescription = stringResource(R.string.ram_history_empty)
-        )
-
-        Text(
-            stringResource(R.string.ram_source_android),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 

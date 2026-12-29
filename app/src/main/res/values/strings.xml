@@ -46,7 +46,7 @@
     <string name="cpu_temperature_row">CPU temperature</string>
     <string name="cpu_usage_history">CPU Usage History</string>
     <string name="cpu_utilization">Processor utilization</string>
-    <string name="cpu_history_empty">CPU usage history will appear once monitoring is connected.</string>
+    <string name="cpu_history_empty">Waiting for CPU usage samples.</string>
     <string name="cpu_clusters">CPU Clusters</string>
     <string name="cpu_processor">Processor</string>
     <string name="cpu_architecture">CPU ABI</string>
@@ -71,7 +71,7 @@
     <string name="cpu_idle_residency">Idle residency</string>
     <string name="cpu_temperature_history">Temperature History</string>
     <string name="cpu_thermal_monitoring">CPU thermal monitoring</string>
-    <string name="cpu_temperature_empty">Temperature history will appear once monitoring is connected.</string>
+    <string name="cpu_temperature_empty">Waiting for CPU temperature samples.</string>
     <string name="ram_subtitle">Memory monitoring &amp; management</string>
     <string name="ram_overview">Memory Overview</string>
     <string name="ram_description">Total / Used / Available / Cached memory</string>
@@ -82,7 +82,7 @@
     <string name="ram_cached">Cached RAM</string>
     <string name="ram_history">Memory Usage History</string>
     <string name="ram_utilization">RAM utilization</string>
-    <string name="ram_history_empty">Memory history will appear once monitoring is connected.</string>
+    <string name="ram_history_empty">Waiting for memory samples.</string>
     <string name="ram_zram" translatable="false">ZRAM</string>
     <string name="ram_compression_algorithm">Compression algorithm</string>
     <string name="ram_disk_size">Disk size</string>
@@ -228,7 +228,7 @@
     <string name="dashboard_bakasu_launch_error">BakaSU Manager could not be opened.</string>
     <string name="dashboard_ram_usage">RAM usage</string>
     <string name="dashboard_battery_temperature">Battery temperature</string>
-    <string name="dashboard_snapshot_note">Values reflect the latest refresh. Continuous monitoring is not active.</string>
+    <string name="dashboard_snapshot_note">Latest readings. Monitoring depends on the active screen.</string>
 
     <string name="cpu_highest_current_frequency">Highest current frequency</string>
     <string name="cpu_sensor_maximum">Maximum of available CPU sensors</string>
@@ -236,7 +236,7 @@
     <string name="cpu_refresh">Refresh diagnostics</string>
     <string name="cpu_read_error">Diagnostic read failed</string>
     <string name="cpu_snapshot_status">Latest diagnostic snapshot</string>
-    <string name="cpu_snapshot_note">Values reflect the latest refresh. Continuous monitoring is not active.</string>
+    <string name="cpu_snapshot_note">Live CPU readings. Extended data uses slower sampling.</string>
     <string name="cpu_core_online">Online</string>
     <string name="cpu_core_offline">Offline</string>
     <string name="cpu_ungrouped_cores">Ungrouped CPU cores</string>
@@ -254,7 +254,7 @@
     <string name="ram_refreshing">Reading diagnostics...</string>
     <string name="ram_snapshot_status">Diagnostic snapshot</string>
     <string name="ram_read_error">Diagnostic read failed</string>
-    <string name="ram_snapshot_note">Values are updated manually. Continuous monitoring will be added later.</string>
+    <string name="ram_snapshot_note">Live memory readings. Extended data uses slower sampling.</string>
     <string name="ram_details">Memory Details</string>
     <string name="ram_free">Free memory</string>
     <string name="ram_buffers">Buffers</string>
@@ -362,10 +362,47 @@
     <string name="battery_live_hide_details">Hide details</string>
     <string name="battery_live_enabled">Enabled</string>
     <string name="battery_live_disabled">Disabled</string>
-    <string name="battery_live_snapshot_note">Manual snapshots. Extended diagnostics may require root.</string>
+    <string name="battery_live_snapshot_note">Live battery readings. Extended diagnostics may require root.</string>
     <string name="battery_live_health_note">SOH and cycle count are reported by the battery management system.</string>
     <string name="battery_live_sleep_note">Cumulative times since boot, including estimated deep sleep.</string>
     <string name="battery_live_power_note">Input power is estimated from separately sampled USB readings.</string>
     <string name="battery_live_current_note">Positive: charging. Negative: discharging.</string>
-    <string name="battery_live_history_note">Continuous battery history will be available in KM4.7.</string>
+    <string name="battery_live_history_note">Waiting for battery samples.</string>
+    <string name="monitoring_title">Live Monitoring</string>
+    <string name="monitoring_running">Monitoring active</string>
+    <string name="monitoring_paused">Monitoring paused</string>
+    <string name="monitoring_preparing">Preparing diagnostics...</string>
+    <string name="monitoring_stopped">Monitoring stopped</string>
+    <string name="monitoring_error">Monitoring error. Refresh diagnostics.</string>
+    <string name="monitoring_background_paused">Paused in background</string>
+    <string name="monitoring_settings_paused">Paused in Settings</string>
+    <string name="monitoring_window">History window</string>
+    <string name="monitoring_five_minutes">5 min</string>
+    <string name="monitoring_mode">Monitoring mode</string>
+    <string name="monitoring_foreground">Foreground Only</string>
+    <string name="monitoring_pause">Pause monitoring</string>
+    <string name="monitoring_resume">Resume monitoring</string>
+    <string name="monitoring_service_channel">Background monitoring</string>
+    <string name="monitoring_service_channel_description">User-enabled continuous device diagnostics</string>
+    <string name="monitoring_service_preparing">Preparing monitoring</string>
+    <string name="monitoring_service_active">Background monitoring active</string>
+    <string name="monitoring_service_paused">Monitoring paused</string>
+    <string name="monitoring_service_open">Open</string>
+    <string name="monitoring_service_stop">Stop</string>
+    <string name="monitoring_mode_battery">Battery Background</string>
+    <string name="monitoring_mode_full">Full Background</string>
+    <string name="monitoring_sampling_precision">Sampling precision</string>
+    <string name="monitoring_precision_saving">Power Saving</string>
+    <string name="monitoring_precision_balanced">Balanced</string>
+    <string name="monitoring_precision_high">High Precision</string>
+    <string name="monitoring_service_enabled">Enabled</string>
+    <string name="monitoring_service_disabled">Inactive</string>
+    <string name="monitoring_service_start">Start background monitoring</string>
+    <string name="monitoring_service_hint">Background monitoring uses a persistent notification. Higher precision may increase battery consumption.</string>
+    <string name="monitoring_permission_required">Allow notifications to start background monitoring.</string>
+    <string name="monitoring_initialization_required">Open Dashboard and wait for diagnostics to finish.</string>
+    <string name="monitoring_start_failed">Unable to start background monitoring.</string>
+    <string name="monitoring_settings_save_failed">Unable to save monitoring settings.</string>
+    <string name="monitoring_start_on_boot">Start after reboot</string>
+    <string name="monitoring_start_on_boot_hint">Automatically start background monitoring after device restart.</string>
 </resources>

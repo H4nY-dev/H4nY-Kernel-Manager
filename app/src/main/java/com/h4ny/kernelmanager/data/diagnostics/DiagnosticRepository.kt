@@ -98,6 +98,67 @@ class DiagnosticRepository(context: Context) {
         )
     }
 
+
+    suspend fun sampleLiveMemory() =
+        androidSource.memory()
+
+    suspend fun sampleLiveBattery() =
+        androidSource.battery()
+
+    internal suspend fun sampleLiveCpuCounters(
+        allowRoot: Boolean
+    ): Map<String, CpuTimes> {
+        val direct = kernelReader.read(KernelNode.CPU_STAT)
+
+        val directText =
+            (direct as? DiagnosticResult.Available)?.value
+
+        val directCounters = directText
+            ?.let(CpuDiagnosticParser::parseCpuStat)
+            .orEmpty()
+
+        if (directCounters.isNotEmpty()) {
+            return directCounters
+        }
+
+        if (!allowRoot) return emptyMap()
+
+        val fallback = rootSource.readCpuStat()
+
+        return (fallback as? DiagnosticResult.Available)
+            ?.value
+            ?.let(CpuDiagnosticParser::parseCpuStat)
+            .orEmpty()
+    }
+
+
+    internal suspend fun sampleLiveFrequencies(
+        policies: List<CpuPolicyInformation>
+    ) = cpuSource.sampleFrequencies(policies)
+
+    internal suspend fun sampleLiveOnline() =
+        kernelReader.read(KernelNode.CPU_ONLINE)
+
+    internal suspend fun sampleLiveThermal(
+        allowRoot: Boolean
+    ) = cpuSource.sampleThermal(allowRoot)
+
+    internal suspend fun sampleLiveCpuStatistics(
+        cpu: CpuInformation
+    ) = cpuSource.sampleStatistics(cpu)
+
+    internal suspend fun sampleLiveRamDetails(
+        allowRoot: Boolean
+    ) = ramSource.snapshot(
+                allowRoot = allowRoot
+            )
+
+    internal suspend fun sampleLiveBatteryDetails(
+        allowRoot: Boolean
+    ) = batterySource.snapshot(
+                allowRoot = allowRoot
+            )
+
     suspend fun readKernelNode(
         node: KernelNode
     ): DiagnosticResult<String> =

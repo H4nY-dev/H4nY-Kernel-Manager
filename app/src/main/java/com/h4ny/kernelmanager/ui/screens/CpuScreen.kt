@@ -1,6 +1,10 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.components.H4nYMonitoringControls
+import com.h4ny.kernelmanager.data.monitoring.MonitoringMetric
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,6 +19,8 @@ import com.h4ny.kernelmanager.data.diagnostics.CpuPolicyInformation
 import com.h4ny.kernelmanager.data.diagnostics.CpuInformation
 import com.h4ny.kernelmanager.ui.components.*
 import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
+import com.h4ny.kernelmanager.ui.diagnostics.collectSelection
+import com.h4ny.kernelmanager.ui.diagnostics.collectScreenStatus
 import com.h4ny.kernelmanager.ui.theme.h4nyColors
 import java.text.NumberFormat
 
@@ -23,8 +29,10 @@ fun CpuScreen(
     diagnosticViewModel: DiagnosticViewModel,
     modifier: Modifier = Modifier
 ) {
-    val state by diagnosticViewModel.state.collectAsState()
-    val cpu = state.snapshot?.cpu
+    val scrollState = rememberScrollState()
+    val state by diagnosticViewModel.collectScreenStatus()
+    val selectedCpu by diagnosticViewModel.collectSelection(scrollState) { it.snapshot?.cpu }
+    val cpu = selectedCpu
     val busy = state.isRefreshing || state.isVerifyingRoot
 
     val currentFrequency = cpu?.policies
@@ -36,124 +44,137 @@ fun CpuScreen(
         title = stringResource(R.string.nav_cpu),
         subtitle = stringResource(R.string.cpu_subtitle),
         iconRes = R.drawable.ic_nav_cpu,
-        modifier = modifier
+        modifier = modifier,
+        scrollState = scrollState
     ) {
-        H4nYDiagnosticSection(
-            title = stringResource(R.string.cpu_overview),
-            description = stringResource(R.string.cpu_description),
-            status = stringResource(
-                when {
-                    busy -> R.string.cpu_refreshing
-                    state.hasError -> R.string.cpu_read_error
-                    cpu == null -> R.string.common_na
-                    else -> R.string.cpu_snapshot_status
-                }
-            ),
-            emptyContent = {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    H4nYCircularGauge(
-                        value = cpu?.totalUsagePercent?.toFloat(),
-                        label = stringResource(R.string.cpu_usage),
-                        unit = "%",
-                        variant = H4nYCircularGaugeVariant.LARGE
-                    )
-                }
-
-                H4nYResponsiveMetricPair(
-                    first = {
-                        H4nYMetricCard(
-                            label = stringResource(
-                                R.string.cpu_highest_current_frequency
-                            ),
-                            value = cpuMetric(currentFrequency),
-                            modifier = Modifier.fillMaxWidth(),
-                            unit = "MHz",
-                            iconRes = R.drawable.ic_nav_cpu
-                        )
-                    },
-                    second = {
-                        H4nYMetricCard(
-                            label = stringResource(R.string.cpu_temperature),
-                            value = cpuMetric(cpu?.temperatureCelsius),
-                            modifier = Modifier.fillMaxWidth(),
-                            unit = "°C",
-                            supportingText = stringResource(
-                                R.string.cpu_sensor_maximum
-                            ),
-                            iconRes = R.drawable.ic_metric_temperature,
-                            accentColor =
-                                MaterialTheme.h4nyColors.performanceProfile
+        androidx.compose.runtime.key("overview") {
+            H4nYDiagnosticSection(
+                title = stringResource(R.string.cpu_overview),
+                description = stringResource(R.string.cpu_description),
+                status = stringResource(
+                    when {
+                        busy -> R.string.cpu_refreshing
+                        state.hasError -> R.string.cpu_read_error
+                        cpu == null -> R.string.common_na
+                        else -> R.string.cpu_snapshot_status
+                    }
+                ),
+                emptyContent = {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        H4nYCircularGauge(
+                            value = cpu?.totalUsagePercent?.toFloat(),
+                            label = stringResource(R.string.cpu_usage),
+                            unit = "%",
+                            variant = H4nYCircularGaugeVariant.LARGE
                         )
                     }
-                )
-            }
-        )
 
-        Text(
-            text = stringResource(
-                when {
-                    busy -> R.string.cpu_refreshing
-                    state.hasError -> R.string.cpu_read_error
-                    cpu == null -> R.string.common_na
-                    else -> R.string.cpu_snapshot_status
+                    H4nYResponsiveMetricPair(
+                        first = {
+                            H4nYMetricCard(
+                                label = stringResource(
+                                    R.string.cpu_highest_current_frequency
+                                ),
+                                value = cpuMetric(currentFrequency),
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "MHz",
+                                iconRes = R.drawable.ic_nav_cpu
+                            )
+                        },
+                        second = {
+                            H4nYMetricCard(
+                                label = stringResource(R.string.cpu_temperature),
+                                value = cpuMetric(cpu?.temperatureCelsius),
+                                modifier = Modifier.fillMaxWidth(),
+                                unit = "°C",
+                                supportingText = stringResource(
+                                    R.string.cpu_sensor_maximum
+                                ),
+                                iconRes = R.drawable.ic_metric_temperature,
+                                accentColor =
+                                    MaterialTheme.h4nyColors.performanceProfile
+                            )
+                        }
+                    )
                 }
-            ),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        OutlinedButton(
-            onClick = diagnosticViewModel::refresh,
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                stringResource(
-                    if (busy) R.string.cpu_refreshing
-                    else R.string.cpu_refresh
-                )
             )
         }
 
-        Text(
-            text = stringResource(R.string.cpu_snapshot_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        CpuSection(stringResource(R.string.cpu_clusters)) {
-            CpuRow(
-                stringResource(R.string.cpu_processor),
-                cpu?.processor
-            )
-            CpuRow(
-                stringResource(R.string.cpu_architecture),
-                cpu?.architecture
-            )
-            CpuRow(
-                stringResource(R.string.cpu_online_cores),
-                cpu?.onlineCpus?.let { online ->
-                    val possible = cpu.possibleCpus
-                    if (possible != null) {
-                        "${online.size}/${possible.size}"
-                    } else {
-                        online.size.toString()
+        androidx.compose.runtime.key("status") {
+            Text(
+                text = stringResource(
+                    when {
+                        busy -> R.string.cpu_refreshing
+                        state.hasError -> R.string.cpu_read_error
+                        cpu == null -> R.string.common_na
+                        else -> R.string.cpu_snapshot_status
                     }
-                }
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            CpuRow(
-                stringResource(R.string.cpu_policies),
-                cpu?.policies?.takeIf { it.isNotEmpty() }
-                    ?.size?.toString()
+        }
+
+        androidx.compose.runtime.key("refresh") {
+            OutlinedButton(
+                onClick = diagnosticViewModel::refresh,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    stringResource(
+                        if (busy) R.string.cpu_refreshing
+                        else R.string.cpu_refresh
+                    )
+                )
+            }
+        }
+
+        androidx.compose.runtime.key("note") {
+            Text(
+                text = stringResource(R.string.cpu_snapshot_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        androidx.compose.runtime.key("topology") {
+            CpuSection(stringResource(R.string.cpu_clusters)) {
+                CpuRow(
+                    stringResource(R.string.cpu_processor),
+                    cpu?.processor
+                )
+                CpuRow(
+                    stringResource(R.string.cpu_architecture),
+                    cpu?.architecture
+                )
+                CpuRow(
+                    stringResource(R.string.cpu_online_cores),
+                    cpu?.onlineCpus?.let { online ->
+                        val possible = cpu.possibleCpus
+                        if (possible != null) {
+                            "${online.size}/${possible.size}"
+                        } else {
+                            online.size.toString()
+                        }
+                    }
+                )
+                CpuRow(
+                    stringResource(R.string.cpu_policies),
+                    cpu?.policies?.takeIf { it.isNotEmpty() }
+                        ?.size?.toString()
+                )
+            }
         }
 
         if (cpu != null) {
             for ((index, policy) in cpu.policies.withIndex()) {
-                CpuPolicyCard(policy, cpu, index)
+                androidx.compose.runtime.key("cpu-policy-${policy.id}") {
+                    CpuPolicyCard(policy, cpu, index)
+                }
             }
 
             val grouped = cpu.policies
@@ -167,144 +188,166 @@ fun CpuScreen(
             ).distinct().sorted().filterNot { it in grouped }
 
             if (ungrouped.isNotEmpty()) {
-                CpuSection(
-                    stringResource(R.string.cpu_ungrouped_cores)
-                ) {
-                    CpuCoreGrid(ungrouped, cpu)
-                }
-            }
-        }
-
-        H4nYLineChart(
-            title = stringResource(R.string.cpu_usage_history),
-            subtitle = stringResource(R.string.cpu_utilization),
-            points = emptyList(),
-            unit = "%",
-            range = H4nYChartRange.Fixed(0f, 100f),
-            variant = H4nYLineChartVariant.MEDIUM,
-            lineColor = MaterialTheme.colorScheme.primary,
-            emptyDescription = stringResource(R.string.cpu_history_empty)
-        )
-
-        CpuSection(stringResource(R.string.cpu_thermal_idle)) {
-            Text(
-                stringResource(R.string.cpu_thermal_sensors),
-                style = MaterialTheme.typography.titleSmall
-            )
-
-            if (cpu?.thermalSensors.isNullOrEmpty()) {
-                Text(stringResource(R.string.common_na))
-            } else {
-                cpu?.thermalSensors?.forEach { sensor ->
-                    CpuRow(
-                        sensor.name,
-                        cpuNumber(sensor.temperatureCelsius, "°C")
-                    )
-                }
-            }
-
-            HorizontalDivider()
-
-            Text(
-                stringResource(R.string.cpu_idle_states),
-                style = MaterialTheme.typography.titleSmall
-            )
-
-            if (cpu?.idleStates.isNullOrEmpty()) {
-                Text(stringResource(R.string.common_na))
-            } else {
-                cpu?.idleStates?.groupBy { it.cpuId }
-                    ?.forEach { (id, states) ->
-                        var expanded by rememberSaveable(id) {
-                            mutableStateOf(false)
-                        }
-
-                        OutlinedButton(
-                            onClick = { expanded = !expanded },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                stringResource(
-                                    if (expanded) R.string.cpu_idle_collapse
-                                    else R.string.cpu_idle_expand,
-                                    id
-                                )
-                            )
-                        }
-
-                        if (expanded) {
-                        for (idle in states) {
-                            val label = listOfNotNull(
-                                idle.name ?: "state${idle.stateId}",
-                                idle.description
-                            ).joinToString(" · ")
-
-                            CpuRow(
-                                label,
-                                idle.timeMicroseconds?.let {
-                                    cpuNumber(it / 1000000.0, "s")
-                                }
-                            )
-                            CpuRow(
-                                stringResource(R.string.cpu_idle_usage),
-                                idle.usageCount?.let {
-                                    cpuInteger(it)
-                                }
-                            )
-                        }
-                        }
+                androidx.compose.runtime.key("cpu-ungrouped") {
+                    CpuSection(
+                        stringResource(R.string.cpu_ungrouped_cores)
+                    ) {
+                        CpuCoreGrid(ungrouped, cpu)
                     }
+                }
             }
         }
 
-        CpuSection(stringResource(R.string.cpu_statistics)) {
-            if (cpu?.policies.isNullOrEmpty()) {
-                Text(stringResource(R.string.common_na))
-            } else {
-                cpu?.policies?.forEach { policy ->
-                    Text(
-                        "policy${policy.id}",
-                        style = MaterialTheme.typography.titleSmall
-                    )
+        androidx.compose.runtime.key("monitoring") {
+            H4nYMonitoringControls(
+                viewModel = diagnosticViewModel,
+                onPauseChanged =
+                    diagnosticViewModel::setMonitoringPaused
+            )
+        }
 
-                    CpuRow(
-                        stringResource(R.string.cpu_total_transitions),
-                        policy.totalTransitions?.let {
-                            cpuInteger(it)
-                        }
-                    )
+        androidx.compose.runtime.key("usage-chart") {
+            H4nYLineChart(
+                title = stringResource(R.string.cpu_usage_history),
+                subtitle = stringResource(R.string.cpu_utilization),
+                points = monitoringChartPoints(
+                    diagnosticViewModel, MonitoringMetric.CPU_USAGE, scrollState
+                ),
+                unit = "%",
+                range = H4nYChartRange.Fixed(0f, 100f),
+                variant = H4nYLineChartVariant.MEDIUM,
+                lineColor = MaterialTheme.colorScheme.primary,
+                emptyDescription = stringResource(R.string.cpu_history_empty)
+            )
+        }
 
-                    Text(
-                        stringResource(R.string.cpu_time_in_state),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+        androidx.compose.runtime.key("thermal-idle") {
+            CpuSection(stringResource(R.string.cpu_thermal_idle)) {
+                Text(
+                    stringResource(R.string.cpu_thermal_sensors),
+                    style = MaterialTheme.typography.titleSmall
+                )
 
-                    if (policy.timeInState.isEmpty()) {
-                        Text(stringResource(R.string.common_na))
-                    } else {
-                        policy.timeInState.toSortedMap()
-                            .forEach { (frequency, ticks) ->
-                                CpuRow(
-                                    cpuNumber(frequency / 1000.0, "MHz"),
-                                    cpuInteger(ticks)
+                if (cpu?.thermalSensors.isNullOrEmpty()) {
+                    Text(stringResource(R.string.common_na))
+                } else {
+                    cpu?.thermalSensors?.forEach { sensor ->
+                        CpuRow(
+                            sensor.name,
+                            cpuNumber(sensor.temperatureCelsius, "°C")
+                        )
+                    }
+                }
+
+                HorizontalDivider()
+
+                Text(
+                    stringResource(R.string.cpu_idle_states),
+                    style = MaterialTheme.typography.titleSmall
+                )
+
+                if (cpu?.idleStates.isNullOrEmpty()) {
+                    Text(stringResource(R.string.common_na))
+                } else {
+                    cpu?.idleStates?.groupBy { it.cpuId }
+                        ?.forEach { (id, states) ->
+                            var expanded by rememberSaveable(id) {
+                                mutableStateOf(false)
+                            }
+
+                            OutlinedButton(
+                                onClick = { expanded = !expanded },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (expanded) R.string.cpu_idle_collapse
+                                        else R.string.cpu_idle_expand,
+                                        id
+                                    )
                                 )
                             }
+
+                            if (expanded) {
+                            for (idle in states) {
+                                val label = listOfNotNull(
+                                    idle.name ?: "state${idle.stateId}",
+                                    idle.description
+                                ).joinToString(" · ")
+
+                                CpuRow(
+                                    label,
+                                    idle.timeMicroseconds?.let {
+                                        cpuNumber(it / 1000000.0, "s")
+                                    }
+                                )
+                                CpuRow(
+                                    stringResource(R.string.cpu_idle_usage),
+                                    idle.usageCount?.let {
+                                        cpuInteger(it)
+                                    }
+                                )
+                            }
+                            }
+                        }
+                }
+            }
+        }
+
+        androidx.compose.runtime.key("statistics") {
+            CpuSection(stringResource(R.string.cpu_statistics)) {
+                if (cpu?.policies.isNullOrEmpty()) {
+                    Text(stringResource(R.string.common_na))
+                } else {
+                    cpu?.policies?.forEach { policy ->
+                        Text(
+                            "policy${policy.id}",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+
+                        CpuRow(
+                            stringResource(R.string.cpu_total_transitions),
+                            policy.totalTransitions?.let {
+                                cpuInteger(it)
+                            }
+                        )
+
+                        Text(
+                            stringResource(R.string.cpu_time_in_state),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+
+                        if (policy.timeInState.isEmpty()) {
+                            Text(stringResource(R.string.common_na))
+                        } else {
+                            policy.timeInState.toSortedMap()
+                                .forEach { (frequency, ticks) ->
+                                    CpuRow(
+                                        cpuNumber(frequency / 1000.0, "MHz"),
+                                        cpuInteger(ticks)
+                                    )
+                                }
+                        }
                     }
                 }
             }
         }
 
-        H4nYLineChart(
-            title = stringResource(R.string.cpu_temperature_history),
-            subtitle = stringResource(R.string.cpu_thermal_monitoring),
-            points = emptyList(),
-            unit = "°C",
-            range = H4nYChartRange.Automatic,
-            variant = H4nYLineChartVariant.MEDIUM,
-            lineColor = MaterialTheme.h4nyColors.performanceProfile,
-            emptyDescription =
-                stringResource(R.string.cpu_temperature_empty)
-        )
+        androidx.compose.runtime.key("temperature-chart") {
+            H4nYLineChart(
+                title = stringResource(R.string.cpu_temperature_history),
+                subtitle = stringResource(R.string.cpu_thermal_monitoring),
+                points = monitoringChartPoints(
+                    diagnosticViewModel, MonitoringMetric.CPU_TEMPERATURE, scrollState
+                ),
+                unit = "°C",
+                range = H4nYChartRange.Automatic,
+                variant = H4nYLineChartVariant.MEDIUM,
+                lineColor = MaterialTheme.h4nyColors.performanceProfile,
+                emptyDescription =
+                    stringResource(R.string.cpu_temperature_empty)
+            )
+        }
     }
 }
 
@@ -539,14 +582,19 @@ private fun cpuMetric(value: Double?): H4nYMetricValue =
 @Composable
 private fun cpuNumber(value: Double, unit: String): String {
     val locale = LocalConfiguration.current.locales[0]
-    val format = NumberFormat.getNumberInstance(locale).apply {
-        maximumFractionDigits = 1
+    val format = remember(locale) {
+        NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = 1
+        }
     }
     return "${format.format(value)} $unit"
 }
 
 @Composable
-private fun cpuInteger(value: Long): String =
-    NumberFormat.getIntegerInstance(
-        LocalConfiguration.current.locales[0]
-    ).format(value)
+private fun cpuInteger(value: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val format = remember(locale) {
+        NumberFormat.getIntegerInstance(locale)
+    }
+    return format.format(value)
+}

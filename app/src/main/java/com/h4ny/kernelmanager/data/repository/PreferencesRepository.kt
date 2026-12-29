@@ -3,6 +3,10 @@ package com.h4ny.kernelmanager.data.repository
 import com.h4ny.kernelmanager.data.model.LanguageMode
 
 import android.content.Context
+import com.h4ny.kernelmanager.data.monitoring.MonitoringConfiguration
+import com.h4ny.kernelmanager.data.monitoring.MonitoringMode
+import com.h4ny.kernelmanager.data.monitoring.MonitoringPrecision
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -26,6 +30,11 @@ class PreferencesRepository(context: Context) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val LANGUAGE_MODE = stringPreferencesKey("language_mode")
+        val MONITORING_START_ON_BOOT =
+            booleanPreferencesKey("monitoring_start_on_boot")
+
+        val MONITORING_MODE = stringPreferencesKey("monitoring_mode")
+        val MONITORING_PRECISION = stringPreferencesKey("monitoring_precision")
     }
 
     val themeMode: Flow<ThemeMode> = dataStore.data
@@ -57,6 +66,43 @@ class PreferencesRepository(context: Context) {
             )
         }
         .distinctUntilChanged()
+
+    val monitoringConfiguration: Flow<MonitoringConfiguration> =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }
+            .map { preferences ->
+                MonitoringConfiguration(
+                    mode = MonitoringMode.fromStorageKey(
+                        preferences[Keys.MONITORING_MODE]
+                    ),
+                    precision = MonitoringPrecision.fromStorageKey(
+                        preferences[Keys.MONITORING_PRECISION]
+                    ),
+                    startOnBoot =
+                        preferences[Keys.MONITORING_START_ON_BOOT]
+                            ?: false
+                )
+            }
+            .distinctUntilChanged()
+
+    suspend fun setMonitoringConfiguration(
+        configuration: MonitoringConfiguration
+    ) {
+        dataStore.edit { preferences ->
+            preferences[Keys.MONITORING_MODE] =
+                configuration.mode.storageKey
+            preferences[Keys.MONITORING_PRECISION] =
+                configuration.precision.storageKey
+            preferences[Keys.MONITORING_START_ON_BOOT] =
+                configuration.startOnBoot
+        }
+    }
 
     suspend fun setLanguageMode(mode: LanguageMode) {
         dataStore.edit { preferences ->

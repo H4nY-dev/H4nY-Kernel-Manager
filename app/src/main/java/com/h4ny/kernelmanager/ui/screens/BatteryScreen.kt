@@ -1,7 +1,11 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.components.H4nYMonitoringControls
+import com.h4ny.kernelmanager.data.monitoring.MonitoringMetric
+import androidx.compose.runtime.remember
 import android.os.BatteryManager
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,6 +19,8 @@ import com.h4ny.kernelmanager.R
 import com.h4ny.kernelmanager.data.diagnostics.*
 import com.h4ny.kernelmanager.ui.components.*
 import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
+import com.h4ny.kernelmanager.ui.diagnostics.collectSelection
+import com.h4ny.kernelmanager.ui.diagnostics.collectScreenStatus
 import com.h4ny.kernelmanager.ui.theme.h4nyColors
 import java.text.NumberFormat
 
@@ -23,12 +29,13 @@ fun BatteryScreen(
     diagnosticViewModel: DiagnosticViewModel,
     modifier: Modifier = Modifier
 ) {
-    val state by diagnosticViewModel.state.collectAsState()
-    val snapshot = state.snapshot
-    val battery = (
-        snapshot?.battery as? DiagnosticResult.Available
-    )?.value
-    val details = snapshot?.batteryDetails
+    val scrollState = rememberScrollState()
+    val state by diagnosticViewModel.collectScreenStatus()
+    val selected by diagnosticViewModel.collectSelection(scrollState) {
+        (it.snapshot?.battery as? DiagnosticResult.Available)?.value to
+            it.snapshot?.batteryDetails
+    }
+    val (battery, details) = selected
 
     val capacity = details?.capacity
     val electrical = details?.electrical
@@ -43,7 +50,7 @@ fun BatteryScreen(
         when {
             busy -> R.string.battery_live_refreshing
             state.hasError -> R.string.battery_live_error
-            snapshot == null -> R.string.common_na
+            !state.hasSnapshot -> R.string.common_na
             else -> R.string.battery_live_snapshot
         }
     )
@@ -56,23 +63,119 @@ fun BatteryScreen(
         subtitle = stringResource(R.string.battery_subtitle),
         iconRes = R.drawable.ic_nav_battery,
         accentColor = green,
-        modifier = modifier
+        modifier = modifier,
+        scrollState = scrollState
     ) {
-        H4nYDiagnosticSection(
-            title = stringResource(R.string.battery_overview),
-            description = stringResource(R.string.battery_description),
-            status = status,
-            emptyContent = {
+        androidx.compose.runtime.key("overview") {
+            H4nYDiagnosticSection(
+                title = stringResource(R.string.battery_overview),
+                description = stringResource(R.string.battery_description),
+                status = status,
+                emptyContent = {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        H4nYCircularGauge(
+                            value = battery?.levelPercent?.toFloat(),
+                            label = stringResource(R.string.battery_level),
+                            unit = "%",
+                            supportingText = chargingStatus,
+                            variant = H4nYCircularGaugeVariant.LARGE,
+                            indicatorColor = green
+                        )
+                    }
+
+                    H4nYResponsiveMetricPair(
+                        first = {
+                            BatteryMetric(
+                                R.string.common_temperature,
+                                battery?.temperatureCelsius,
+                                "°C",
+                                R.drawable.ic_metric_temperature
+                            )
+                        },
+                        second = {
+                            BatteryMetric(
+                                R.string.battery_voltage,
+                                battery?.voltageMillivolts?.div(1000.0),
+                                "V",
+                                R.drawable.ic_metric_voltage
+                            )
+                        }
+                    )
+
+                    H4nYResponsiveMetricPair(
+                        first = {
+                            BatteryMetric(
+                                R.string.battery_current,
+                                electrical?.currentMilliamps,
+                                "mA",
+                                R.drawable.ic_metric_current
+                            )
+                        },
+                        second = {
+                            H4nYMetricCard(
+                                label = stringResource(R.string.battery_health),
+                                value = health?.let {
+                                    H4nYMetricValue.Textual(it)
+                                } ?: H4nYMetricValue.Unavailable,
+                                modifier = Modifier.fillMaxWidth(),
+                                iconRes = R.drawable.ic_metric_health,
+                                accentColor = green
+                            )
+                        }
+                    )
+
+                    Text(
+                        stringResource(R.string.battery_live_current_note),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            )
+        }
+
+        androidx.compose.runtime.key("status") {
+            Text(
+                status,
+                style = MaterialTheme.typography.labelMedium
+            )
+        }
+
+        androidx.compose.runtime.key("refresh") {
+            OutlinedButton(
+                onClick = diagnosticViewModel::refresh,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    stringResource(
+                        if (busy) R.string.battery_live_refreshing
+                        else R.string.battery_live_refresh
+                    )
+                )
+            }
+        }
+
+        androidx.compose.runtime.key("note") {
+            Text(
+                stringResource(R.string.battery_live_snapshot_note),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        androidx.compose.runtime.key("capacity") {
+            BatterySection(
+                stringResource(R.string.battery_live_capacity_health)
+            ) {
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     H4nYCircularGauge(
-                        value = battery?.levelPercent?.toFloat(),
-                        label = stringResource(R.string.battery_level),
+                        value = capacity?.stateOfHealthPercent?.toFloat(),
+                        label = stringResource(R.string.battery_live_soh),
                         unit = "%",
-                        supportingText = chargingStatus,
-                        variant = H4nYCircularGaugeVariant.LARGE,
                         indicatorColor = green
                     )
                 }
@@ -80,330 +183,263 @@ fun BatteryScreen(
                 H4nYResponsiveMetricPair(
                     first = {
                         BatteryMetric(
-                            R.string.common_temperature,
-                            battery?.temperatureCelsius,
-                            "°C",
-                            R.drawable.ic_metric_temperature
+                            R.string.battery_live_cycles,
+                            capacity?.cycleCount?.toDouble(),
+                            null
                         )
                     },
                     second = {
                         BatteryMetric(
-                            R.string.battery_voltage,
-                            battery?.voltageMillivolts?.div(1000.0),
-                            "V",
-                            R.drawable.ic_metric_voltage
+                            R.string.battery_live_full_capacity,
+                            capacity?.fullChargeMah,
+                            "mAh"
                         )
                     }
                 )
 
-                H4nYResponsiveMetricPair(
-                    first = {
-                        BatteryMetric(
-                            R.string.battery_current,
-                            electrical?.currentMilliamps,
-                            "mA",
-                            R.drawable.ic_metric_current
-                        )
-                    },
-                    second = {
-                        H4nYMetricCard(
-                            label = stringResource(R.string.battery_health),
-                            value = health?.let {
-                                H4nYMetricValue.Textual(it)
-                            } ?: H4nYMetricValue.Unavailable,
-                            modifier = Modifier.fillMaxWidth(),
-                            iconRes = R.drawable.ic_metric_health,
-                            accentColor = green
-                        )
-                    }
+                BatteryRow(
+                    R.string.battery_charge_counter,
+                    batteryNumber(capacity?.chargeCounterMah, "mAh")
+                )
+
+                BatteryRow(
+                    R.string.battery_live_profile,
+                    capacity?.batteryProfile
+                )
+
+                BatteryRow(
+                    R.string.battery_technology,
+                    capacity?.technology
                 )
 
                 Text(
-                    stringResource(R.string.battery_live_current_note),
+                    stringResource(R.string.battery_live_health_note),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-        )
-
-        Text(
-            status,
-            style = MaterialTheme.typography.labelMedium
-        )
-
-        OutlinedButton(
-            onClick = diagnosticViewModel::refresh,
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                stringResource(
-                    if (busy) R.string.battery_live_refreshing
-                    else R.string.battery_live_refresh
-                )
-            )
         }
 
-        Text(
-            stringResource(R.string.battery_live_snapshot_note),
-            style = MaterialTheme.typography.bodySmall
-        )
+        androidx.compose.runtime.key("charging") {
+            BatterySection(stringResource(R.string.battery_charging)) {
+                BatteryRow(
+                    R.string.battery_power_source,
+                    batteryPowerSource(battery?.plugged)
+                )
+                BatteryRow(
+                    R.string.battery_charging_status,
+                    chargingStatus
+                )
+                BatteryRow(
+                    R.string.battery_live_usb_type,
+                    usb?.sourceType
+                )
+                BatteryRow(
+                    R.string.battery_live_input_voltage,
+                    batteryNumber(
+                        usb?.voltageMillivolts?.div(1000.0), "V"
+                    )
+                )
+                BatteryRow(
+                    R.string.battery_live_input_current,
+                    batteryNumber(usb?.inputCurrentMilliamps, "mA")
+                )
+                BatteryRow(
+                    R.string.battery_live_input_power,
+                    batteryNumber(usb?.estimatedInputPowerWatts, "W")
+                )
 
-        BatterySection(
-            stringResource(R.string.battery_live_capacity_health)
-        ) {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                H4nYCircularGauge(
-                    value = capacity?.stateOfHealthPercent?.toFloat(),
-                    label = stringResource(R.string.battery_live_soh),
+                Text(
+                    stringResource(R.string.battery_live_power_note),
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                BatteryExpandable {
+                    BatteryRow(
+                        R.string.battery_live_usb_present,
+                        batteryFlag(usb?.present)
+                    )
+                    BatteryRow(
+                        R.string.battery_live_usb_online,
+                        batteryFlag(usb?.online)
+                    )
+                    BatteryRow(
+                        R.string.battery_live_pc_online,
+                        batteryFlag(usb?.pcPortOnline)
+                    )
+                    BatteryRow(
+                        R.string.battery_live_current_limit,
+                        batteryNumber(usb?.currentLimitMilliamps, "mA")
+                    )
+                    BatteryRow(
+                        R.string.battery_live_max_charge_current,
+                        batteryNumber(
+                            electrical?.maximumChargeCurrentMilliamps,
+                            "mA"
+                        )
+                    )
+                    BatteryRow(
+                        R.string.battery_live_max_voltage,
+                        batteryNumber(
+                            electrical?.maximumVoltageMillivolts?.div(1000.0),
+                            "V"
+                        )
+                    )
+                    BatteryRow(
+                        R.string.battery_live_charging_enabled,
+                        batteryFlag(electrical?.chargingEnabled)
+                    )
+                    BatteryRow(
+                        R.string.battery_live_battery_charging_enabled,
+                        batteryFlag(electrical?.batteryChargingEnabled)
+                    )
+                    BatteryRow(
+                        R.string.battery_live_charge_done,
+                        batteryFlag(electrical?.chargeDone)
+                    )
+                }
+            }
+        }
+
+        androidx.compose.runtime.key("sleep") {
+            BatterySection(stringResource(R.string.battery_sleep)) {
+                H4nYLinearGauge(
+                    value = sleep?.deepSleepPercent?.toFloat(),
+                    label = stringResource(R.string.battery_live_deep_sleep_share),
                     unit = "%",
                     indicatorColor = green
                 )
-            }
 
-            H4nYResponsiveMetricPair(
-                first = {
-                    BatteryMetric(
-                        R.string.battery_live_cycles,
-                        capacity?.cycleCount?.toDouble(),
-                        null
-                    )
-                },
-                second = {
-                    BatteryMetric(
-                        R.string.battery_live_full_capacity,
-                        capacity?.fullChargeMah,
-                        "mAh"
-                    )
-                }
-            )
-
-            BatteryRow(
-                R.string.battery_charge_counter,
-                batteryNumber(capacity?.chargeCounterMah, "mAh")
-            )
-
-            BatteryRow(
-                R.string.battery_live_profile,
-                capacity?.batteryProfile
-            )
-
-            BatteryRow(
-                R.string.battery_technology,
-                capacity?.technology
-            )
-
-            Text(
-                stringResource(R.string.battery_live_health_note),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-
-        BatterySection(stringResource(R.string.battery_charging)) {
-            BatteryRow(
-                R.string.battery_power_source,
-                batteryPowerSource(battery?.plugged)
-            )
-            BatteryRow(
-                R.string.battery_charging_status,
-                chargingStatus
-            )
-            BatteryRow(
-                R.string.battery_live_usb_type,
-                usb?.sourceType
-            )
-            BatteryRow(
-                R.string.battery_live_input_voltage,
-                batteryNumber(
-                    usb?.voltageMillivolts?.div(1000.0), "V"
-                )
-            )
-            BatteryRow(
-                R.string.battery_live_input_current,
-                batteryNumber(usb?.inputCurrentMilliamps, "mA")
-            )
-            BatteryRow(
-                R.string.battery_live_input_power,
-                batteryNumber(usb?.estimatedInputPowerWatts, "W")
-            )
-
-            Text(
-                stringResource(R.string.battery_live_power_note),
-                style = MaterialTheme.typography.bodySmall
-            )
-
-            BatteryExpandable {
                 BatteryRow(
-                    R.string.battery_live_usb_present,
-                    batteryFlag(usb?.present)
+                    R.string.battery_uptime,
+                    batteryDuration(sleep?.elapsedMilliseconds)
                 )
                 BatteryRow(
-                    R.string.battery_live_usb_online,
-                    batteryFlag(usb?.online)
+                    R.string.battery_awake_time,
+                    batteryDuration(sleep?.awakeMilliseconds)
                 )
                 BatteryRow(
-                    R.string.battery_live_pc_online,
-                    batteryFlag(usb?.pcPortOnline)
+                    R.string.battery_deep_sleep,
+                    batteryDuration(sleep?.deepSleepMilliseconds)
                 )
-                BatteryRow(
-                    R.string.battery_live_current_limit,
-                    batteryNumber(usb?.currentLimitMilliamps, "mA")
-                )
-                BatteryRow(
-                    R.string.battery_live_max_charge_current,
-                    batteryNumber(
-                        electrical?.maximumChargeCurrentMilliamps,
-                        "mA"
-                    )
-                )
-                BatteryRow(
-                    R.string.battery_live_max_voltage,
-                    batteryNumber(
-                        electrical?.maximumVoltageMillivolts?.div(1000.0),
-                        "V"
-                    )
-                )
-                BatteryRow(
-                    R.string.battery_live_charging_enabled,
-                    batteryFlag(electrical?.chargingEnabled)
-                )
-                BatteryRow(
-                    R.string.battery_live_battery_charging_enabled,
-                    batteryFlag(electrical?.batteryChargingEnabled)
-                )
-                BatteryRow(
-                    R.string.battery_live_charge_done,
-                    batteryFlag(electrical?.chargeDone)
-                )
-            }
-        }
-
-        BatterySection(stringResource(R.string.battery_sleep)) {
-            H4nYLinearGauge(
-                value = sleep?.deepSleepPercent?.toFloat(),
-                label = stringResource(R.string.battery_live_deep_sleep_share),
-                unit = "%",
-                indicatorColor = green
-            )
-
-            BatteryRow(
-                R.string.battery_uptime,
-                batteryDuration(sleep?.elapsedMilliseconds)
-            )
-            BatteryRow(
-                R.string.battery_awake_time,
-                batteryDuration(sleep?.awakeMilliseconds)
-            )
-            BatteryRow(
-                R.string.battery_deep_sleep,
-                batteryDuration(sleep?.deepSleepMilliseconds)
-            )
-
-            HorizontalDivider()
-
-            BatteryRow(
-                R.string.battery_live_suspend_success,
-                batteryInteger(suspendInfo?.successful)
-            )
-            BatteryRow(
-                R.string.battery_live_suspend_fail,
-                batteryInteger(suspendInfo?.failed)
-            )
-
-            BatteryExpandable {
-                Text(
-                    stringResource(R.string.battery_live_suspend_details),
-                    style = MaterialTheme.typography.titleSmall
-                )
-
-                if (suspendInfo?.failureCounters.isNullOrEmpty()) {
-                    Text(stringResource(R.string.common_na))
-                } else {
-                    suspendInfo?.failureCounters?.forEach { (key, value) ->
-                        BatteryTextRow(key, batteryInteger(value))
-                    }
-                }
-            }
-
-            Text(
-                stringResource(R.string.battery_live_sleep_note),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-
-        BatterySection(
-            stringResource(R.string.battery_thermal_management)
-        ) {
-            BatteryRow(
-                R.string.thermal_status,
-                batteryThermalStatus(details?.androidThermalStatus)
-            )
-            BatteryRow(
-                R.string.battery_live_selected_sensors,
-                batteryInteger(details?.thermalSensors?.size?.toLong())
-            )
-            BatteryRow(
-                R.string.battery_cooling_devices,
-                batteryInteger(details?.coolingDevices?.size?.toLong())
-            )
-
-            BatteryExpandable {
-                Text(
-                    stringResource(R.string.battery_live_selected_sensors),
-                    style = MaterialTheme.typography.titleSmall
-                )
-
-                if (details?.thermalSensors.isNullOrEmpty()) {
-                    Text(stringResource(R.string.common_na))
-                } else {
-                    details?.thermalSensors?.forEach { sensor ->
-                        BatteryTextRow(
-                            sensor.name,
-                            batteryNumber(sensor.temperatureCelsius, "°C")
-                        )
-                    }
-                }
 
                 HorizontalDivider()
 
-                Text(
-                    stringResource(R.string.battery_live_cooling_details),
-                    style = MaterialTheme.typography.titleSmall
+                BatteryRow(
+                    R.string.battery_live_suspend_success,
+                    batteryInteger(suspendInfo?.successful)
+                )
+                BatteryRow(
+                    R.string.battery_live_suspend_fail,
+                    batteryInteger(suspendInfo?.failed)
                 )
 
-                if (details?.coolingDevices.isNullOrEmpty()) {
-                    Text(stringResource(R.string.common_na))
-                } else {
-                    details?.coolingDevices?.forEach { device ->
-                        val current = device.currentState
-                        val maximum = device.maximumState
+                BatteryExpandable {
+                    Text(
+                        stringResource(R.string.battery_live_suspend_details),
+                        style = MaterialTheme.typography.titleSmall
+                    )
 
-                        BatteryTextRow(
-                            device.name,
-                            if (current != null && maximum != null) {
-                                "$current / $maximum"
-                            } else {
-                                batteryInteger(current)
-                            }
-                        )
+                    if (suspendInfo?.failureCounters.isNullOrEmpty()) {
+                        Text(stringResource(R.string.common_na))
+                    } else {
+                        suspendInfo?.failureCounters?.forEach { (key, value) ->
+                            BatteryTextRow(key, batteryInteger(value))
+                        }
+                    }
+                }
+
+                Text(
+                    stringResource(R.string.battery_live_sleep_note),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        androidx.compose.runtime.key("thermal") {
+            BatterySection(
+                stringResource(R.string.battery_thermal_management)
+            ) {
+                BatteryRow(
+                    R.string.thermal_status,
+                    batteryThermalStatus(details?.androidThermalStatus)
+                )
+                BatteryRow(
+                    R.string.battery_live_selected_sensors,
+                    batteryInteger(details?.thermalSensors?.size?.toLong())
+                )
+                BatteryRow(
+                    R.string.battery_cooling_devices,
+                    batteryInteger(details?.coolingDevices?.size?.toLong())
+                )
+
+                BatteryExpandable {
+                    Text(
+                        stringResource(R.string.battery_live_selected_sensors),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+
+                    if (details?.thermalSensors.isNullOrEmpty()) {
+                        Text(stringResource(R.string.common_na))
+                    } else {
+                        details?.thermalSensors?.forEach { sensor ->
+                            BatteryTextRow(
+                                sensor.name,
+                                batteryNumber(sensor.temperatureCelsius, "°C")
+                            )
+                        }
+                    }
+
+                    HorizontalDivider()
+
+                    Text(
+                        stringResource(R.string.battery_live_cooling_details),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+
+                    if (details?.coolingDevices.isNullOrEmpty()) {
+                        Text(stringResource(R.string.common_na))
+                    } else {
+                        details?.coolingDevices?.forEach { device ->
+                            val current = device.currentState
+                            val maximum = device.maximumState
+
+                            BatteryTextRow(
+                                device.name,
+                                if (current != null && maximum != null) {
+                                    "$current / $maximum"
+                                } else {
+                                    batteryInteger(current)
+                                }
+                            )
+                        }
                     }
                 }
             }
         }
 
-        H4nYLineChart(
-            title = stringResource(R.string.battery_history),
-            subtitle = stringResource(R.string.battery_monitoring),
-            points = emptyList(),
-            unit = "%",
-            range = H4nYChartRange.Fixed(0f, 100f),
-            variant = H4nYLineChartVariant.MEDIUM,
-            lineColor = green,
-            emptyTitle = stringResource(R.string.battery_no_history),
-            emptyDescription = stringResource(R.string.battery_live_history_note)
-        )
+        androidx.compose.runtime.key("monitoring") {
+            H4nYMonitoringControls(
+                viewModel = diagnosticViewModel,
+                onPauseChanged =
+                    diagnosticViewModel::setMonitoringPaused
+            )
+        }
+
+        androidx.compose.runtime.key("battery-chart") {
+            H4nYLineChart(
+                title = stringResource(R.string.battery_history),
+                subtitle = stringResource(R.string.battery_monitoring),
+                points = monitoringChartPoints(
+                    diagnosticViewModel, MonitoringMetric.BATTERY_LEVEL, scrollState
+                ),
+                unit = "%",
+                range = H4nYChartRange.Fixed(0f, 100f),
+                variant = H4nYLineChartVariant.MEDIUM,
+                lineColor = green,
+                emptyTitle = stringResource(R.string.battery_no_history),
+                emptyDescription = stringResource(R.string.battery_live_history_note)
+            )
+        }
     }
 }
 

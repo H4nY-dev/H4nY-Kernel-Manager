@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -146,12 +147,16 @@ fun H4nYCircularGauge(
 
         customValue != null -> customValue
 
-        else -> NumberFormat.getNumberInstance(
-            LocalConfiguration.current.locales[0]
-        ).apply {
-            maximumFractionDigits = 2
-            minimumFractionDigits = 0
-        }.format(requireNotNull(value).toDouble())
+        else -> {
+            val locale = LocalConfiguration.current.locales[0]
+            val format = remember(locale) {
+                NumberFormat.getNumberInstance(locale).apply {
+                    maximumFractionDigits = 2
+                    minimumFractionDigits = 0
+                }
+            }
+            format.format(requireNotNull(value).toDouble())
+        }
     }
 
     val displayedUnit = unit?.takeIf {
@@ -307,91 +312,99 @@ fun H4nYCircularGauge(
             val minimumMetricSize = 12.sp
             val minimumUnitSize = 8.sp
 
-            var resolvedMetricStyle = adaptiveMetricStyle
-            var resolvedUnitStyle = adaptiveUnitStyle
-            var showInside = false
-
-            if (showValue && innerDiameterPx > 0f) {
-                val metricBase = maxOf(
-                    adaptiveMetricStyle.fontSize.value,
-                    minimumMetricSize.value
-                )
-
-                val unitBase = maxOf(
-                    adaptiveUnitStyle.fontSize.value,
-                    minimumUnitSize.value
-                )
-
-                // Preserve larger system text preferences.
-                // Use the external layout if text cannot fit.
-                val minimumStep = if (
-                    density.fontScale > 1.3f
+            val (resolvedMetricStyle, resolvedUnitStyle, showInside) =
+                remember(
+                    displayedValue, displayedUnit, adaptiveMetricStyle,
+                    adaptiveUnitStyle, metricStyle, innerDiameterPx,
+                    density, textMeasurer, showValue
                 ) {
-                    100
-                } else {
-                    0
-                }
+                    var resolvedMetricStyle = adaptiveMetricStyle
+                    var resolvedUnitStyle = adaptiveUnitStyle
+                    var showInside = false
 
-                for (step in 100 downTo minimumStep) {
-                    val scale = step / 100f
+                    if (showValue && innerDiameterPx > 0f) {
+                        val metricBase = maxOf(
+                            adaptiveMetricStyle.fontSize.value,
+                            minimumMetricSize.value
+                        )
 
-                    val metricSize = maxOf(
-                        metricBase * scale,
-                        minimumMetricSize.value
-                    ).sp
+                        val unitBase = maxOf(
+                            adaptiveUnitStyle.fontSize.value,
+                            minimumUnitSize.value
+                        )
 
-                    val unitSize = maxOf(
-                        unitBase * scale,
-                        minimumUnitSize.value
-                    ).sp
+                        // Preserve larger system text preferences.
+                        // Use the external layout if text cannot fit.
+                        val minimumStep = if (
+                            density.fontScale > 1.3f
+                        ) {
+                            100
+                        } else {
+                            0
+                        }
 
-                    val candidateMetricStyle =
-                        metricStyle.copy(
-                            fontSize = metricSize,
-                            lineHeight = metricSize * (
-                                metricStyle.lineHeight.value /
-                                    metricStyle.fontSize.value
+                        for (step in 100 downTo minimumStep) {
+                            val scale = step / 100f
+
+                            val metricSize = maxOf(
+                                metricBase * scale,
+                                minimumMetricSize.value
+                            ).sp
+
+                            val unitSize = maxOf(
+                                unitBase * scale,
+                                minimumUnitSize.value
+                            ).sp
+
+                            val candidateMetricStyle =
+                                metricStyle.copy(
+                                    fontSize = metricSize,
+                                    lineHeight = metricSize * (
+                                        metricStyle.lineHeight.value /
+                                            metricStyle.fontSize.value
+                                        )
                                 )
-                        )
 
-                    val candidateUnitStyle =
-                        H4nYTypography.MetricUnit.copy(
-                            fontSize = unitSize,
-                            lineHeight = unitSize * (
-                                H4nYTypography.MetricUnit
-                                    .lineHeight.value /
-                                    H4nYTypography.MetricUnit
-                                        .fontSize.value
+                            val candidateUnitStyle =
+                                H4nYTypography.MetricUnit.copy(
+                                    fontSize = unitSize,
+                                    lineHeight = unitSize * (
+                                        H4nYTypography.MetricUnit
+                                            .lineHeight.value /
+                                            H4nYTypography.MetricUnit
+                                                .fontSize.value
+                                        )
                                 )
-                        )
 
-                    if (
-                        fitsInside(
-                            candidateMetricStyle,
-                            candidateUnitStyle
-                        )
-                    ) {
-                        resolvedMetricStyle =
-                            candidateMetricStyle
+                            if (
+                                fitsInside(
+                                    candidateMetricStyle,
+                                    candidateUnitStyle
+                                )
+                            ) {
+                                resolvedMetricStyle =
+                                    candidateMetricStyle
 
-                        resolvedUnitStyle =
-                            candidateUnitStyle
+                                resolvedUnitStyle =
+                                    candidateUnitStyle
 
-                        showInside = true
-                        break
+                                showInside = true
+                                break
+                            }
+
+                            if (
+                                metricSize == minimumMetricSize &&
+                                (
+                                    displayedUnit == null ||
+                                        unitSize == minimumUnitSize
+                                    )
+                            ) {
+                                break
+                            }
+                        }
                     }
-
-                    if (
-                        metricSize == minimumMetricSize &&
-                        (
-                            displayedUnit == null ||
-                                unitSize == minimumUnitSize
-                            )
-                    ) {
-                        break
-                    }
+                    Triple(resolvedMetricStyle, resolvedUnitStyle, showInside)
                 }
-            }
 
             Column(
                 horizontalAlignment =

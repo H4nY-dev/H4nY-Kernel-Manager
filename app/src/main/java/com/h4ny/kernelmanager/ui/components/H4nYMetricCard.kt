@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -457,10 +458,12 @@ private fun AdaptiveNumericMetric(
 private fun formatMetricNumber(
     value: Double
 ): String {
-    return NumberFormat.getNumberInstance(
-            LocalConfiguration.current.locales[0]
-        ).apply {
-        maximumFractionDigits = 2
-        minimumFractionDigits = 0
-    }.format(value)
+    val locale = LocalConfiguration.current.locales[0]
+    val format = remember(locale) {
+        NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = 2
+            minimumFractionDigits = 0
+        }
+    }
+    return format.format(value)
 }

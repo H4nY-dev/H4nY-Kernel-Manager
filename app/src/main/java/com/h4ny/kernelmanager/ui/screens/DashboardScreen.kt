@@ -1,12 +1,14 @@
 package com.h4ny.kernelmanager.ui.screens
 
+import com.h4ny.kernelmanager.ui.components.H4nYMonitoringControls
 import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
+import com.h4ny.kernelmanager.ui.diagnostics.collectSelection
+import com.h4ny.kernelmanager.ui.diagnostics.collectScreenStatus
 import com.h4ny.kernelmanager.data.diagnostics.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Button
 import android.content.ActivityNotFoundException
@@ -48,11 +50,12 @@ fun DashboardScreen(
     diagnosticViewModel: DiagnosticViewModel,
     modifier: Modifier = Modifier
 ) {
-    val state by diagnosticViewModel.state.collectAsState()
-
-    val snapshot = state.snapshot
-    val device = snapshot?.device.availableValue()
-    val integration = snapshot?.integration.availableValue()
+    val state by diagnosticViewModel.collectScreenStatus()
+    val identity by diagnosticViewModel.collectSelection {
+        it.snapshot?.device.availableValue() to
+            it.snapshot?.integration.availableValue()
+    }
+    val (device, integration) = identity
 
     val unavailable = stringResource(R.string.common_unavailable)
 
@@ -95,6 +98,12 @@ fun DashboardScreen(
         ) {
             DashboardHeader()
 
+            H4nYMonitoringControls(
+                viewModel = diagnosticViewModel,
+                onPauseChanged =
+                    diagnosticViewModel::setMonitoringPaused
+            )
+
             KernelCard(
                 kernelRelease = kernelRelease,
                 deviceName = deviceName,
@@ -136,7 +145,7 @@ fun DashboardScreen(
                 onVerifyRoot = diagnosticViewModel::verifyRootAccess
             )
 
-            SystemOverviewSection(snapshot)
+            SystemOverviewSection(diagnosticViewModel)
         }
     }
 }
@@ -544,15 +553,28 @@ private fun metricValue(value: Double?): H4nYMetricValue =
         H4nYMetricValue.Unavailable
     }
 
+private data class DashboardMetrics(
+    val cpuUsage: Double?,
+    val memory: MemoryInformation?,
+    val battery: BatteryInformation?
+)
+
 @Composable
 private fun SystemOverviewSection(
-    snapshot: DiagnosticSnapshot?
+    diagnosticViewModel: DiagnosticViewModel
 ) {
     val colors = MaterialTheme.colorScheme
     val semanticColors = MaterialTheme.h4nyColors
 
-    val memory = snapshot?.memory.availableValue()
-    val battery = snapshot?.battery.availableValue()
+    val metrics by diagnosticViewModel.collectSelection {
+        DashboardMetrics(
+            it.snapshot?.cpu?.totalUsagePercent,
+            it.snapshot?.memory.availableValue(),
+            it.snapshot?.battery.availableValue()
+        )
+    }
+    val memory = metrics.memory
+    val battery = metrics.battery
 
     val ramUsage = memory
         ?.takeIf {
@@ -580,7 +602,7 @@ private fun SystemOverviewSection(
             first = {
                 H4nYMetricCard(
                     label = stringResource(R.string.nav_cpu),
-                    value = metricValue(snapshot?.cpu?.totalUsagePercent),
+                    value = metricValue(metrics.cpuUsage),
                     unit = "%",
                     modifier = Modifier.fillMaxWidth(),
                     iconRes = R.drawable.ic_nav_cpu,

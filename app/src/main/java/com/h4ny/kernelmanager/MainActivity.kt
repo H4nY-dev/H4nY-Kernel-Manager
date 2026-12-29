@@ -1,5 +1,6 @@
 package com.h4ny.kernelmanager
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
 import androidx.compose.ui.res.stringResource
 import com.h4ny.kernelmanager.ui.localization.H4nYLocalization
@@ -10,7 +11,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.h4ny.kernelmanager.ui.navigation.H4nYAppScaffold
 import com.h4ny.kernelmanager.ui.theme.ApplySystemBars
@@ -21,6 +21,16 @@ class MainActivity : ComponentActivity() {
 
     private val themeViewModel: ThemeViewModel by viewModels()
     private val diagnosticViewModel: DiagnosticViewModel by viewModels()
+
+    override fun onResume() {
+        super.onResume()
+        diagnosticViewModel.setMonitoringForeground(true)
+    }
+
+    override fun onPause() {
+        diagnosticViewModel.setMonitoringForeground(false)
+        super.onPause()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,18 +46,18 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val loadedThemeMode by
-                themeViewModel.themeMode.collectAsState()
+                themeViewModel.themeMode.collectAsStateWithLifecycle()
 
             val themeMode = loadedThemeMode
                 ?: return@setContent
             val loadedLanguageMode by
-                themeViewModel.languageMode.collectAsState()
+                themeViewModel.languageMode.collectAsStateWithLifecycle()
 
             val languageMode = loadedLanguageMode
                 ?: return@setContent
 
-            val isSaving by themeViewModel.isSaving.collectAsState()
-            val error by themeViewModel.error.collectAsState()
+            val isSaving by themeViewModel.isSaving.collectAsStateWithLifecycle()
+            val error by themeViewModel.error.collectAsStateWithLifecycle()
 
             ApplySystemBars(
                 activity = this@MainActivity,

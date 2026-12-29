@@ -54,6 +54,7 @@ dependencies {
 
     // Lifecycle and state management
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.1")
 
     // Jetpack Compose

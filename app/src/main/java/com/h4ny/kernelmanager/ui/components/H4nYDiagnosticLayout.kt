@@ -2,6 +2,10 @@ package com.h4ny.kernelmanager.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -30,6 +34,7 @@ fun H4nYDiagnosticLayout(
     @DrawableRes iconRes: Int,
     modifier: Modifier = Modifier,
     accentColor: Color = MaterialTheme.colorScheme.primary,
+    scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -41,7 +46,7 @@ fun H4nYDiagnosticLayout(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(
                     horizontal = H4nYDimensions.ScreenHorizontalPadding,
                     vertical = H4nYDimensions.ScreenVerticalPadding
@@ -50,41 +55,88 @@ fun H4nYDiagnosticLayout(
                 H4nYDimensions.ScreenSectionSpacing
             )
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(
-                    H4nYDimensions.SpacingSmall
-                ),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painter = painterResource(iconRes),
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(
-                        H4nYDimensions.IconXXLarge
-                    )
-                )
-
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = title,
-                        style = H4nYTypography.ScreenTitle,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onBackground
-                    )
-
-                    Text(
-                        text = subtitle,
-                        style = H4nYTypography.Caption,
-                        color = colors.onSurfaceVariant
-                    )
-                }
-            }
+            DiagnosticHeader(title, subtitle, iconRes, accentColor)
 
             content()
+        }
+    }
+}
+
+/**
+ * Lazy variant for live diagnostic pages. Stable section keys preserve
+ * saveable expansion state and scroll anchors as live data changes.
+ */
+@Composable
+fun H4nYLazyDiagnosticLayout(
+    title: String,
+    subtitle: String,
+    @DrawableRes iconRes: Int,
+    modifier: Modifier = Modifier,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    content: LazyListScope.() -> Unit
+) {
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        LazyColumn(
+            state = rememberLazyListState(),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                horizontal = H4nYDimensions.ScreenHorizontalPadding,
+                vertical = H4nYDimensions.ScreenVerticalPadding
+            ),
+            verticalArrangement = Arrangement.spacedBy(
+                H4nYDimensions.ScreenSectionSpacing
+            )
+        ) {
+            item(key = "diagnostic-header") {
+                DiagnosticHeader(title, subtitle, iconRes, accentColor)
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun DiagnosticHeader(
+    title: String,
+    subtitle: String,
+    @DrawableRes iconRes: Int,
+    accentColor: Color
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(
+            H4nYDimensions.SpacingSmall
+        ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = accentColor,
+            modifier = Modifier.size(
+                H4nYDimensions.IconXXLarge
+            )
+        )
+
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(
+                text = title,
+                style = H4nYTypography.ScreenTitle,
+                fontWeight = FontWeight.Bold,
+                color = colors.onBackground
+            )
+
+            Text(
+                text = subtitle,
+                style = H4nYTypography.Caption,
+                color = colors.onSurfaceVariant
+            )
         }
     }
 }

@@ -1,11 +1,14 @@
 package com.h4ny.kernelmanager.ui.screens
 
 import com.h4ny.kernelmanager.ui.components.LanguageSelector
+import com.h4ny.kernelmanager.ui.components.H4nYMonitoringSettings
 
 import androidx.compose.ui.res.stringResource
 
-import com.h4ny.kernelmanager.ui.components.H4nYBrandLogo
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -98,6 +101,8 @@ fun SettingsScreen(
             )
         }
 
+        H4nYMonitoringSettings()
+
         H4nYsectionHeader(title = stringResource(R.string.settings_about))
 
         H4nYcard(
@@ -115,21 +120,15 @@ fun SettingsScreen(
                     H4nYDimensions.SpacingXXSmall
                 )
             ) {
-                H4nYBrandLogo(large = true)
-
-                Text(
-                    text = stringResource(R.string.brand_short),
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.primary
-                )
-
-                Text(
-                    text = stringResource(R.string.brand_product),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    color = colors.onSurface
+                Image(
+                    painter = painterResource(
+                        R.drawable.h4ny_brand_presentation
+                    ),
+                    contentDescription = stringResource(
+                        R.string.app_name
+                    ),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(200.dp)
                 )
 
                 Text(

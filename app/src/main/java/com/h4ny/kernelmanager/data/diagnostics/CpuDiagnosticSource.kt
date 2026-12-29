@@ -313,4 +313,48 @@ class CpuDiagnosticSource(
                 idleStates = readIdleStates(online.orEmpty())
             )
         }
+
+    internal suspend fun sampleFrequencies(
+        policies: List<CpuPolicyInformation>
+    ): List<CpuPolicyInformation> =
+        withContext(Dispatchers.IO) {
+            policies.map { policy ->
+                policy.copy(
+                    currentFrequencyKhz = readNumber(
+                        "$POLICY_ROOT/policy${policy.id}/scaling_cur_freq"
+                    )?.takeIf { it > 0L }
+                )
+            }
+        }
+
+    internal suspend fun sampleThermal(
+        allowRoot: Boolean
+    ): List<CpuThermalSensor> =
+        withContext(Dispatchers.IO) {
+            readThermalSensors(allowRoot)
+        }
+
+    internal suspend fun sampleStatistics(
+        cpu: CpuInformation
+    ): CpuInformation =
+        withContext(Dispatchers.IO) {
+            cpu.copy(
+                policies = cpu.policies.map { policy ->
+                    val path = "$POLICY_ROOT/policy${policy.id}"
+
+                    policy.copy(
+                        totalTransitions =
+                            readNumber("$path/stats/total_trans"),
+                        timeInState =
+                            readSysfs("$path/stats/time_in_state")
+                                ?.let(CpuDiagnosticParser::parseTimeInState)
+                                .orEmpty()
+                    )
+                },
+                idleStates = readIdleStates(
+                    cpu.onlineCpus.orEmpty()
+                )
+            )
+        }
+
 }
