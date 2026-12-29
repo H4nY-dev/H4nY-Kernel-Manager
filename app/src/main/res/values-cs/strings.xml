@@ -177,6 +177,7 @@
     <plurals name="chart_valid_samples">
         <item quantity="one">%d platný vzorek</item>
         <item quantity="few">%d platné vzorky</item>
+        <item quantity="many">%d platného vzorku</item>
         <item quantity="other">%d platných vzorků</item>
     </plurals>
 

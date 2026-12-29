@@ -21,8 +21,12 @@ internal fun monitoringChartPoints(
     val idleRevisions = remember(revisionFlow, scrollState) {
         revisionFlow.whileScrollIdle(scrollState)
     }
+    val initialRevision = remember(idleRevisions) {
+        revisionFlow.value
+    }
+
     val revision by idleRevisions.collectAsStateWithLifecycle(
-        initialValue = revisionFlow.value
+        initialValue = initialRevision
     )
     return remember(viewModel, metric, revision) {
         viewModel.history(metric).map {

@@ -92,8 +92,12 @@ internal fun <T> DiagnosticViewModel.collectSelection(
         }
         updates.map(select).distinctUntilChanged()
     }
+    val initialSelection = remember(selectedFlow) {
+        select(state.value)
+    }
+
     return selectedFlow.collectAsStateWithLifecycle(
-        initialValue = select(state.value)
+        initialValue = initialSelection
     )
 }
 

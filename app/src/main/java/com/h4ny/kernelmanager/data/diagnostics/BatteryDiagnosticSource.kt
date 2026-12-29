@@ -42,9 +42,16 @@ internal class BatteryDiagnosticSource(
         val awake = SystemClock.uptimeMillis()
         val elapsed = SystemClock.elapsedRealtime()
 
-        val thermalStatus = runCatching {
-            powerManager?.currentThermalStatus
-        }.getOrNull()?.takeIf { it in 0..6 }
+        val thermalStatus =
+            if (android.os.Build.VERSION.SDK_INT >=
+                android.os.Build.VERSION_CODES.Q
+            ) {
+                runCatching {
+                    powerManager?.currentThermalStatus
+                }.getOrNull()?.takeIf { it in 0..6 }
+            } else {
+                null
+            }
 
         val sections = if (allowRoot) {
             val result = rootSource.readBatteryDetails()

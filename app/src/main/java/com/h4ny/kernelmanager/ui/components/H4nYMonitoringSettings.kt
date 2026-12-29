@@ -66,11 +66,15 @@ internal fun H4nYMonitoringSettings() {
         }.distinctUntilChanged()
     }
 
+    val initialSettingsState = remember(settingsStateFlow) {
+        val snapshot = controller.state.value
+        snapshot.backgroundServiceActive to
+            (snapshot.snapshot != null)
+    }
+
     val settingsState by settingsStateFlow
         .collectAsStateWithLifecycle(
-            initialValue =
-                controller.state.value.backgroundServiceActive to
-                    (controller.state.value.snapshot != null)
+            initialValue = initialSettingsState
         )
 
     val serviceActive = settingsState.first
