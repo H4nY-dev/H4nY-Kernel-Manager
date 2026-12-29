@@ -108,3 +108,29 @@ provides the notebook's hotspot. Root denial, physical mid-transaction interrupt
 external-writer races and long-term thermal/energy effects remain unverified on-device.
 The checkpoint is not a full KM5 completion or public release. The prior KM5.4 APK
 was the runtime-tested artifact; the final source cleanup requires a fresh build.
+
+## KM5.5d - Reboot Recovery Validation
+
+Status: PASS
+Date: 2026-12-29
+
+- Previous boot ID: c5504e41-e2bd-4aa4-8373-c4251c33d5c6
+- New boot ID: 9f39e36f-60db-4d37-b365-e53e8a4c4022
+- Battery profile verified before reboot.
+- Default CPU limits verified after reboot.
+- Policy 0: 614400-1804800 kHz, schedutil.
+- Policy 4: 633600-1804800 kHz, schedutil.
+- Opening the application did not change CPU settings.
+- GUI validation: 6/6 PASS.
+- Stale recovery action no longer displayed.
+- Crash buffer: empty.
+- Warm start: 376 ms.
+- Runtime validation performed on KM5.4 test APK.
+- KM5.5e source build and 17 unit tests passed separately.
+- Wireless ADB unavailable after reboot; USB ADB used.
+
+Report:
+media/reports/KM5.5d-After-Reboot-toQtkfzY
+
+KM5 implementation and planned functional validation are complete.
+Long-term energy and performance benefits remain unverified.
