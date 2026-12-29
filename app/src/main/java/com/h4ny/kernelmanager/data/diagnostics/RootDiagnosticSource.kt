@@ -23,6 +23,25 @@ class RootDiagnosticSource {
         SELINUX_MODE("/system/bin/getenforce"),
         CPU_STAT("/system/bin/cat /proc/stat"),
 
+        SUSFS_VERSION(
+            """
+            [ "${'$'}(/system/bin/id -u)" = "0" ] || {
+                printf '%s\n' '@@ROOT_DENIED'
+                exit 126
+            }
+            client=/data/adb/ksu/bin/ksu_susfs
+            [ -e "${'$'}client" ] || {
+                printf '%s\n' '@@CLIENT_UNAVAILABLE'
+                exit 127
+            }
+            [ -f "${'$'}client" ] && [ -x "${'$'}client" ] || {
+                printf '%s\n' '@@CLIENT_NOT_EXECUTABLE'
+                exit 126
+            }
+            exec /system/bin/timeout 4 "${'$'}client" show version
+            """.trimIndent()
+        ),
+
         BATTERY_DETAILS(
             """
             [ "${'$'}(/system/bin/id -u)" = "0" ] || exit 1
@@ -162,7 +181,7 @@ class RootDiagnosticSource {
         } catch (error: IOException) {
             return@withContext null
         } catch (error: SecurityException) {
-            return@withContext null
+            return@withContext CommandResult(-3, "")
         }
 
         try {
@@ -176,7 +195,7 @@ class RootDiagnosticSource {
                 currentCoroutineContext().ensureActive()
 
                 if (SystemClock.elapsedRealtime() >= deadline) {
-                    return@withContext null
+                    return@withContext CommandResult(-1, "")
                 }
 
                 val available = input.available()
@@ -190,7 +209,7 @@ class RootDiagnosticSource {
 
                     if (count > 0) {
                         if (output.size() + count > MAX_OUTPUT_BYTES) {
-                            return@withContext null
+                            return@withContext CommandResult(-2, "")
                         }
 
                         output.write(buffer, 0, count)
@@ -213,7 +232,7 @@ class RootDiagnosticSource {
         } catch (error: IOException) {
             null
         } catch (error: SecurityException) {
-            null
+            CommandResult(-3, "")
         } finally {
             if (process.isAlive) {
                 runCatching { process.destroyForcibly() }
@@ -259,6 +278,16 @@ class RootDiagnosticSource {
 
     internal suspend fun readCpuThermal() =
         readDiagnostic(Operation.CPU_THERMAL)
+
+    // Read-only, fixed command; never called by the live sampling scheduler.
+    internal suspend fun readSusfsVersion(): SusfsRuntimeInformation {
+        val result = execute(Operation.SUSFS_VERSION)
+        return parseSusfsVersionResult(
+            exitCode = result?.exitCode,
+            output = result?.output.orEmpty(),
+            sampledAtElapsedMs = SystemClock.elapsedRealtime()
+        )
+    }
 
     // Startup verification or explicit user recheck.
     suspend fun verifyRootAccess(): RootAccessState {

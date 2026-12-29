@@ -215,7 +215,15 @@
     <string name="dashboard_unsupported">Unsupported</string>
     <string name="dashboard_invalid_data">Invalid data</string>
     <string name="dashboard_read_error">Read error</string>
-    <string name="dashboard_susfs_runtime">SUSFS runtime</string>
+    <string name="dashboard_susfs_runtime">SUSFS runtime version</string>
+    <string name="dashboard_susfs_version_status">Version check</string>
+    <string name="dashboard_susfs_version_verified">Version reported</string>
+    <string name="dashboard_susfs_version_matches">Matches baseline</string>
+    <string name="dashboard_susfs_version_mismatch">Different from baseline</string>
+    <string name="dashboard_susfs_client_unavailable">Client unavailable</string>
+    <string name="dashboard_susfs_timeout">Query timed out</string>
+    <string name="dashboard_susfs_invalid">Invalid response</string>
+    <string name="dashboard_susfs_query_note">The read-only query checks the reported SUSFS version only. It does not verify initialization or individual features. An unavailable client does not prove that SUSFS is absent.</string>
     <string name="dashboard_selinux_enforcing">Enforcing</string>
     <string name="dashboard_selinux_permissive">Permissive</string>
     <string name="dashboard_selinux_disabled">Disabled</string>

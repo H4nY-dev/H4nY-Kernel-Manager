@@ -325,7 +325,13 @@ internal class SharedMonitoringController(
 
 
     fun refresh() {
-        runDiagnostics(verifyRoot = false)
+        // Recheck the version and existing root authorization only for
+        // a user-initiated foreground refresh, not background initialization.
+        runDiagnostics(
+            verifyRoot = false,
+            recheckAuthorizedRoot = foreground &&
+                runtime.rootAccess == RootAccessState.GRANTED
+        )
     }
 
     // Startup verification or explicit user recheck.
@@ -333,7 +339,10 @@ internal class SharedMonitoringController(
         runDiagnostics(verifyRoot = true)
     }
 
-    private fun runDiagnostics(verifyRoot: Boolean) {
+    private fun runDiagnostics(
+        verifyRoot: Boolean,
+        recheckAuthorizedRoot: Boolean = false
+    ) {
 
         if (verifyRoot && !foreground) return
         if (!foreground && !backgroundRequested()) return
@@ -355,7 +364,7 @@ internal class SharedMonitoringController(
                 diagnosticMutex.withLock {
                 currentCoroutineContext().ensureActive()
 
-                if (verifyRoot) {
+                if (verifyRoot || (recheckAuthorizedRoot && foreground)) {
                     runtime = RuntimeIntegrationInformation()
 
                     runtime =

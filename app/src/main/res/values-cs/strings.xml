@@ -198,7 +198,15 @@
     <string name="dashboard_unsupported">Nepodporováno</string>
     <string name="dashboard_invalid_data">Neplatná data</string>
     <string name="dashboard_read_error">Chyba čtení</string>
-    <string name="dashboard_susfs_runtime">SUSFS runtime</string>
+    <string name="dashboard_susfs_runtime">Verze SUSFS za běhu</string>
+    <string name="dashboard_susfs_version_status">Ověření verze</string>
+    <string name="dashboard_susfs_version_verified">Verze zjištěna</string>
+    <string name="dashboard_susfs_version_matches">Odpovídá základu</string>
+    <string name="dashboard_susfs_version_mismatch">Odlišná od základu</string>
+    <string name="dashboard_susfs_client_unavailable">Klient nedostupný</string>
+    <string name="dashboard_susfs_timeout">Časový limit dotazu</string>
+    <string name="dashboard_susfs_invalid">Neplatná odpověď</string>
+    <string name="dashboard_susfs_query_note">Dotaz pouze čte hlášenou verzi SUSFS. Neověřuje inicializaci ani jednotlivé funkce. Nedostupný klient neprokazuje nepřítomnost SUSFS.</string>
     <string name="dashboard_selinux_enforcing">Enforcing</string>
     <string name="dashboard_selinux_permissive">Permissive</string>
     <string name="dashboard_selinux_disabled">Vypnutý</string>

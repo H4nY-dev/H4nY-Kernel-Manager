@@ -55,7 +55,8 @@ class DiagnosticRepository(context: Context) {
                             KernelCompatibilityEvaluator.evaluate(
                                 identity = info.identity,
                                 device = info.device,
-                                runtime = runtime
+                                runtime = runtime,
+                                metadata = info.buildMetadata
                             )
                     )
                 )
@@ -90,6 +91,11 @@ class DiagnosticRepository(context: Context) {
 
         return RuntimeIntegrationInformation(
             rootAccess = rootAccess,
+            susfs = if (rootAccess == RootAccessState.GRANTED) {
+                rootSource.readSusfsVersion()
+            } else {
+                SusfsRuntimeInformation()
+            },
             selinux = if (rootAccess == RootAccessState.GRANTED) {
                 rootSource.readSelinux()
             } else {

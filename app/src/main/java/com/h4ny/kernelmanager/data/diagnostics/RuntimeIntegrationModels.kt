@@ -4,6 +4,9 @@ enum class CapabilityState {
     VERIFIED,
     NOT_VERIFIED,
     UNAVAILABLE,
+    PERMISSION_DENIED,
+    TIMEOUT,
+    INVALID_RESPONSE,
     ERROR
 }
 
@@ -28,7 +31,8 @@ object KernelCompatibilityEvaluator {
     fun evaluate(
         identity: KernelIdentity,
         device: String,
-        runtime: RuntimeIntegrationInformation
+        runtime: RuntimeIntegrationInformation,
+        metadata: KernelBuildMetadata?
     ): KernelCompatibility {
 
         if (device != "onclite" && device != "onc") {
@@ -46,8 +50,13 @@ object KernelCompatibilityEvaluator {
             runtime.susfs.state == CapabilityState.VERIFIED &&
                 !runtime.susfs.version.isNullOrBlank()
 
+        val referenceMatches =
+            metadata?.rootConfigured == true &&
+                metadata.susfsConfigured &&
+                runtime.susfs.version == metadata.susfsBaseline
+
         return when {
-            rootVerified && susfsVerified ->
+            rootVerified && susfsVerified && referenceMatches ->
                 KernelCompatibility.COMPATIBLE
 
             rootVerified || susfsVerified ->

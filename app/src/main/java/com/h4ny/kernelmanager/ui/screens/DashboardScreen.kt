@@ -77,7 +77,7 @@ fun DashboardScreen(
 
     val compatibility = compatibilityPresentation(
         integration?.compatibility,
-        state.isVerifyingRoot
+        busy
     )
 
     Surface(
@@ -390,12 +390,31 @@ private fun RootIntegrationSection(
 
     val unknown = stringResource(R.string.common_not_verified)
 
-    val susfsLabel = when (susfs?.state) {
-        CapabilityState.VERIFIED ->
-            susfs.version ?: stringResource(R.string.common_available)
-        CapabilityState.UNAVAILABLE ->
-            stringResource(R.string.common_unavailable)
-        CapabilityState.ERROR ->
+    val susfsLabel = when {
+        busy -> stringResource(R.string.dashboard_refreshing)
+        susfs?.state == CapabilityState.VERIFIED -> susfs.version ?: unknown
+        else -> unknown
+    }
+
+    val susfsStatus = when {
+        busy -> stringResource(R.string.dashboard_refreshing)
+        susfs?.state == CapabilityState.VERIFIED -> when {
+            metadata == null ->
+                stringResource(R.string.dashboard_susfs_version_verified)
+            susfs.version == metadata.susfsBaseline ->
+                stringResource(R.string.dashboard_susfs_version_matches)
+            else ->
+                stringResource(R.string.dashboard_susfs_version_mismatch)
+        }
+        susfs?.state == CapabilityState.UNAVAILABLE ->
+            stringResource(R.string.dashboard_susfs_client_unavailable)
+        susfs?.state == CapabilityState.PERMISSION_DENIED ->
+            stringResource(R.string.dashboard_permission_denied)
+        susfs?.state == CapabilityState.TIMEOUT ->
+            stringResource(R.string.dashboard_susfs_timeout)
+        susfs?.state == CapabilityState.INVALID_RESPONSE ->
+            stringResource(R.string.dashboard_susfs_invalid)
+        susfs?.state == CapabilityState.ERROR ->
             stringResource(R.string.dashboard_read_error)
         else -> unknown
     }
@@ -460,6 +479,11 @@ private fun RootIntegrationSection(
                 susfsLabel
             )
 
+            DashboardValueRow(
+                stringResource(R.string.dashboard_susfs_version_status),
+                susfsStatus
+            )
+
             H4nYinfoRow(
                 label = stringResource(R.string.dashboard_selinux),
                 showDivider = false
@@ -475,6 +499,12 @@ private fun RootIntegrationSection(
                 )
             }
         }
+
+        Text(
+            text = stringResource(R.string.dashboard_susfs_query_note),
+            style = H4nYTypography.Caption,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         if (metadata != null) {
             Text(
