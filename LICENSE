@@ -1,0 +1,102 @@
+H4nY Source-Available License
+Version 1.0 (H4nY-SAL-1.0)
+
+Copyright © 2026 H4nY_dev
+All rights reserved except as expressly granted below.
+
+1. Scope
+This License applies to the original H4nY Kernel Manager source code,
+compiled software, documentation and assets to which the copyright holder
+applies it (the Software). It does not replace third-party licenses or
+licenses already validly granted. The Software is source-available freeware,
+not OSI-approved open-source software.
+
+2. Ownership
+Copyright and other applicable intellectual property rights remain with their
+respective holders. Public access to the source code is not a transfer of
+ownership or a dedication to the public domain.
+
+3. Permissions
+Subject to this License, the copyright holder grants a worldwide,
+non-exclusive, royalty-free, non-transferable permission to:
+(a) obtain, install and run official releases for personal, non-commercial use;
+(b) access, download, clone, inspect, study and keep private copies of the
+    source code for personal use, technical analysis and security review;
+(c) compile, test and privately modify the Software for personal,
+    non-commercial use, including making private copies of those builds;
+(d) report issues, submit proposed changes (including the code reasonably
+    needed to submit a contribution) to the official project, and share
+    links to official repositories and releases;
+(e) exercise rights granted by the applicable hosting platform's terms,
+    including viewing and forking a public GitHub repository within GitHub
+    as permitted by those terms, and use such forks to propose contributions.
+No additional distribution rights arise from these permissions. The
+contribution process is governed by CONTRIBUTING.md and CLA.md.
+
+4. Restrictions
+Except as expressly permitted by section 3, independent third-party licenses
+or mandatory applicable law, prior written authorization from the relevant
+copyright holder is required to:
+(a) publicly redistribute, mirror, publish or otherwise make available the
+    Software or its protected parts in source or binary form;
+(b) publish or distribute modified versions or unofficial APKs;
+(c) sell, sublicense or commercially exploit the Software;
+(d) incorporate protected original code or assets into other projects;
+(e) remove or falsify relevant copyright or attribution notices, or
+    misrepresent authorship, ownership or official affiliation.
+Section 4 does not override the rights under section 3(e), including
+platform-hosted forks. Sharing official links is not redistribution.
+No restriction applies to ideas, methods or other material to the extent
+that they are not protected by applicable law.
+
+5. Project identity
+This License grants no right to represent unofficial builds as official,
+or to use project names, logos and identifying assets in a misleading way.
+Accurate references and lawful uses are permitted. See TRADEMARK.md.
+
+6. Contributions
+Contributions are voluntary. A contributor retains copyright in original
+contributions. Any additional permissions to the copyright holder must be
+granted through express assent to the applicable contribution agreement.
+Third-party rights must be respected.
+
+7. Third-party components
+Third-party material remains governed by its own terms. Nothing here
+restricts permissions granted by third-party licenses. Applicable license
+texts, notices and attributions must be retained as required.
+
+8. Warranty and privileged functionality
+To the extent permitted by law, the Software is supplied "AS IS" and
+"AS AVAILABLE", without warranties. It can interact with privileged
+interfaces and device-specific kernel settings. Incorrect configuration
+or incompatible devices may cause instability, data loss or failure to boot.
+Users should back up important data and verify compatibility before modifying
+system settings.
+
+9. Liability and mandatory rights
+To the extent permitted by applicable law, the copyright holder and
+contributors disclaim liability for damages arising from use of the Software.
+Nothing in this License excludes or limits liability, warranties, consumer
+protections or other rights where such exclusion or limitation is prohibited.
+Mandatory rights regarding computer programs, including backup, study and
+interoperability where legally applicable, are not restricted.
+
+10. Termination
+Permissions under this License terminate upon material violation of its
+terms, subject to mandatory law. Termination does not affect independent
+third-party licenses or rights that continue by law.
+
+11. Future versions
+The copyright holder may apply other terms to future releases only to the
+extent authorized to do so. A change does not retroactively revoke rights
+already lawfully granted under earlier licenses.
+
+12. Governing law
+The law of the Czech Republic governs this License, without prejudice to
+mandatory protections or jurisdiction rules that apply to the recipient.
+
+13. Language
+The English text is the reference version. A Czech translation is available
+in LICENSE-CS.md, without prejudice to mandatory applicable law.
+
+End of License.

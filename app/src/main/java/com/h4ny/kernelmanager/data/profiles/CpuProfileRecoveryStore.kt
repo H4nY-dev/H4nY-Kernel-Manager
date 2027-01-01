@@ -18,11 +18,10 @@ internal interface CpuProfileRecoveryStore {
 }
 
 internal object CpuProfileRecoveryCodec {
-    private val bootPattern = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
     fun encode(record: CpuProfileRecoveryRecord?): String {
         if (record == null) return "EMPTY\n"
-        require(bootPattern.matches(record.bootId))
+        require(CpuProfileBootId.isValid(record.bootId))
         require(record.settings.keys == CpuPolicyId.entries.toSet())
         return buildString {
             append("KM5|").append(record.bootId).append('|')
@@ -43,7 +42,7 @@ internal object CpuProfileRecoveryCodec {
         require(lines.size == 3)
         val header = lines[0].split('|')
         require(header.size == 3 && header[0] == "KM5")
-        require(bootPattern.matches(header[1]) && header[2] in setOf("0", "1"))
+        require(CpuProfileBootId.isValid(header[1]) && header[2] in setOf("0", "1"))
         val settings = CpuPolicyId.entries.mapIndexed { index, id ->
             val fields = lines[index + 1].split('|')
             require(fields.size == 4 && fields[0] == id.number.toString())

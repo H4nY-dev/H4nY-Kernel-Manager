@@ -4,7 +4,7 @@ import com.h4ny.kernelmanager.ui.components.H4nYMonitoringControls
 import com.h4ny.kernelmanager.data.monitoring.MonitoringMetric
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,7 +29,7 @@ fun CpuScreen(
     diagnosticViewModel: DiagnosticViewModel,
     modifier: Modifier = Modifier
 ) {
-    val scrollState = rememberScrollState()
+    val scrollState = rememberLazyListState()
     val state by diagnosticViewModel.collectScreenStatus()
     val selectedCpu by diagnosticViewModel.collectSelection(scrollState) { it.snapshot?.cpu }
     val cpu = selectedCpu
@@ -40,14 +40,14 @@ fun CpuScreen(
         ?.maxOrNull()
         ?.div(1000.0)
 
-    H4nYDiagnosticLayout(
+    H4nYLazyDiagnosticLayout(
         title = stringResource(R.string.nav_cpu),
         subtitle = stringResource(R.string.cpu_subtitle),
         iconRes = R.drawable.ic_nav_cpu,
         modifier = modifier,
         scrollState = scrollState
     ) {
-        androidx.compose.runtime.key("overview") {
+        item(key = "overview") {
             H4nYDiagnosticSection(
                 title = stringResource(R.string.cpu_overview),
                 description = stringResource(R.string.cpu_description),
@@ -103,7 +103,7 @@ fun CpuScreen(
             )
         }
 
-        androidx.compose.runtime.key("status") {
+        item(key = "status") {
             Text(
                 text = stringResource(
                     when {
@@ -118,7 +118,7 @@ fun CpuScreen(
             )
         }
 
-        androidx.compose.runtime.key("refresh") {
+        item(key = "refresh") {
             OutlinedButton(
                 onClick = diagnosticViewModel::refresh,
                 enabled = !busy,
@@ -133,7 +133,7 @@ fun CpuScreen(
             }
         }
 
-        androidx.compose.runtime.key("note") {
+        item(key = "note") {
             Text(
                 text = stringResource(R.string.cpu_snapshot_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -141,7 +141,7 @@ fun CpuScreen(
             )
         }
 
-        androidx.compose.runtime.key("topology") {
+        item(key = "topology") {
             CpuSection(stringResource(R.string.cpu_clusters)) {
                 CpuRow(
                     stringResource(R.string.cpu_processor),
@@ -172,7 +172,7 @@ fun CpuScreen(
 
         if (cpu != null) {
             for ((index, policy) in cpu.policies.withIndex()) {
-                androidx.compose.runtime.key("cpu-policy-${policy.id}") {
+                item(key = "cpu-policy-${policy.id}") {
                     CpuPolicyCard(policy, cpu, index)
                 }
             }
@@ -188,7 +188,7 @@ fun CpuScreen(
             ).distinct().sorted().filterNot { it in grouped }
 
             if (ungrouped.isNotEmpty()) {
-                androidx.compose.runtime.key("cpu-ungrouped") {
+                item(key = "cpu-ungrouped") {
                     CpuSection(
                         stringResource(R.string.cpu_ungrouped_cores)
                     ) {
@@ -198,7 +198,7 @@ fun CpuScreen(
             }
         }
 
-        androidx.compose.runtime.key("monitoring") {
+        item(key = "monitoring") {
             H4nYMonitoringControls(
                 viewModel = diagnosticViewModel,
                 onPauseChanged =
@@ -206,7 +206,7 @@ fun CpuScreen(
             )
         }
 
-        androidx.compose.runtime.key("usage-chart") {
+        item(key = "usage-chart") {
             H4nYLineChart(
                 title = stringResource(R.string.cpu_usage_history),
                 subtitle = stringResource(R.string.cpu_utilization),
@@ -221,7 +221,7 @@ fun CpuScreen(
             )
         }
 
-        androidx.compose.runtime.key("thermal-idle") {
+        item(key = "thermal-idle") {
             CpuSection(stringResource(R.string.cpu_thermal_idle)) {
                 Text(
                     stringResource(R.string.cpu_thermal_sensors),
@@ -294,7 +294,7 @@ fun CpuScreen(
             }
         }
 
-        androidx.compose.runtime.key("statistics") {
+        item(key = "statistics") {
             CpuSection(stringResource(R.string.cpu_statistics)) {
                 if (cpu?.policies.isNullOrEmpty()) {
                     Text(stringResource(R.string.common_na))
@@ -333,7 +333,7 @@ fun CpuScreen(
             }
         }
 
-        androidx.compose.runtime.key("temperature-chart") {
+        item(key = "temperature-chart") {
             H4nYLineChart(
                 title = stringResource(R.string.cpu_temperature_history),
                 subtitle = stringResource(R.string.cpu_thermal_monitoring),

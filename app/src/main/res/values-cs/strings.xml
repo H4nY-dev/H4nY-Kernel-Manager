@@ -130,7 +130,7 @@
     <string name="settings_release_channel">Vývojová větev</string>
     <string name="settings_target_device">Cílové zařízení</string>
     <string name="settings_project_type">Typ projektu</string>
-    <string name="settings_open_source">Open-source (plánováno)</string>
+    <string name="settings_source_available">Source-Available Freeware</string>
     <string name="settings_precision">Vytvořeno s precizností.</string>
     <string name="settings_passion">Vyvíjeno s nadšením.</string>
     <string name="settings_error">Chyba nastavení</string>
@@ -418,4 +418,25 @@
     <string name="profile_recovery_required">Je nutná obnova. Před použitím dalšího profilu obnov uložené původní nastavení.</string>
     <string name="profile_no_original">Pro aktuální běh systému není uloženo původní nastavení.</string>
     <string name="profile_storage_error">Uložené údaje pro obnovu nelze ověřit. Ovládání CPU je blokováno do ověření uloženého stavu. Zkontroluj aktuální hodnoty; obnova nemusí být dokončena.</string>
+    <string name="legal_title">Právní informace</string>
+    <string name="legal_subtitle">Licence aplikace a licenční oznámení</string>
+    <string name="legal_application_license">Licence aplikace</string>
+    <string name="legal_language">Jazyk licence</string>
+    <string name="legal_back">Zpět</string>
+    <string name="legal_read_error">Text licence se nepodařilo načíst.</string>
+    <string name="legal_loading">Načítání licence...</string>
+    <string name="legal_draft">Interní licenční posouzení dokončeno s výhradami. Nezávislé právní schválení nebylo získáno.</string>
+    <string name="legal_third_party">Licence třetích stran</string>
+    <string name="legal_third_party_pending">Licenční oznámení třetích stran čekají na ověření.</string>
+
+    <!-- Third-party license documents -->
+    <string name="legal_third_party_summary">116 komponent · 3 typy licencí</string>
+    <string name="legal_notices_title">Licenční oznámení třetích stran</string>
+    <string name="legal_apache_title">Apache License 2.0</string>
+    <string name="legal_protobuf_title">Protobuf – BSD 3-Clause</string>
+    <string name="legal_threetenbp_title">ThreeTenBP – BSD 3-Clause</string>
+    <string name="legal_boost_title">Boost Software License 1.0</string>
+    <string name="legal_expand">Rozbalit</string>
+    <string name="legal_collapse">Sbalit</string>
+    <string name="legal_third_party_review">Technická kontrola licencí a atribucí dokončena. Nezávislé právní schválení nebylo získáno.</string>
 </resources>

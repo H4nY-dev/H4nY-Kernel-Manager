@@ -16,7 +16,7 @@ import com.h4ny.kernelmanager.data.monitoring.MonitoringTarget
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
@@ -150,7 +150,7 @@ internal data class CpuProfilesUiState(
  */
 @Composable
 internal fun <T> DiagnosticViewModel.collectSelection(
-    scrollState: ScrollState? = null,
+    scrollState: ScrollableState? = null,
     select: (DiagnosticUiState) -> T
 ): State<T> {
     val selectedFlow = remember(this, scrollState, select) {

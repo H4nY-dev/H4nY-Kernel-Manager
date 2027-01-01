@@ -19,7 +19,6 @@ import java.util.Locale
 class RootDiagnosticSource {
 
     private companion object {
-        const val TIMEOUT_MS = 5000L
         const val MAX_OUTPUT_BYTES = 65536
         const val POLL_INTERVAL_MS = 20L
     }
@@ -44,7 +43,7 @@ class RootDiagnosticSource {
                 printf '%s\n' '@@CLIENT_NOT_EXECUTABLE'
                 exit 126
             }
-            exec /system/bin/timeout 4 "${'$'}client" show version
+            exec "${'$'}client" show version
             """.trimIndent()
         ),
 
@@ -54,7 +53,7 @@ class RootDiagnosticSource {
 
             emit() {
                 printf '@@%s\n' "${'$'}1"
-                /system/bin/timeout 1 /system/bin/cat "${'$'}2" 2>/dev/null
+                /system/bin/timeout --foreground -k 0.2 1 /system/bin/cat "${'$'}2" 2>/dev/null
                 printf '\n@@END\n'
             }
 
@@ -83,7 +82,7 @@ class RootDiagnosticSource {
 
             for zone in /sys/class/thermal/thermal_zone*; do
                 [ -d "${'$'}zone" ] || continue
-                name="${'$'}(/system/bin/timeout 1 /system/bin/cat "${'$'}zone/type" 2>/dev/null)"
+                name="${'$'}(/system/bin/timeout --foreground -k 0.2 1 /system/bin/cat "${'$'}zone/type" 2>/dev/null)"
 
                 case "${'$'}name" in
                     battery|bms|gpu0-usr|cpuss0-usr|pm8953_tz|pmi632_tz|backlight-therm-adc)
@@ -171,21 +170,29 @@ class RootDiagnosticSource {
 
     private suspend fun execute(
         operation: Operation
-    ): CommandResult? = executeCommand(operation.command)
+    ): CommandResult? = executeCommand(
+        operation.command,
+        if (operation == Operation.BATTERY_DETAILS)
+            RootCommandTimeout.Policy.BATTERY
+        else
+            RootCommandTimeout.Policy.DEFAULT
+    )
 
     // Private executor; only fixed diagnostic commands and validated CPU settings use it.
     private suspend fun executeCommand(
-        command: String
+        command: String,
+        policy: RootCommandTimeout.Policy =
+            RootCommandTimeout.Policy.DEFAULT
     ): CommandResult? = withContext(Dispatchers.IO) {
 
         val deadline =
-            SystemClock.elapsedRealtime() + TIMEOUT_MS
+            SystemClock.elapsedRealtime() + policy.outerTimeoutMs
 
         val process = try {
             ProcessBuilder(
                 "/system/bin/su",
                 "-c",
-                command
+                RootCommandTimeout.wrap(command, policy)
             )
                 .redirectErrorStream(true)
                 .start()

@@ -1,6 +1,8 @@
 package com.h4ny.kernelmanager.ui.navigation
 
 import com.h4ny.kernelmanager.ui.diagnostics.DiagnosticViewModel
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -12,6 +14,9 @@ import com.h4ny.kernelmanager.ui.screens.CpuScreen
 import com.h4ny.kernelmanager.ui.screens.RamScreen
 import com.h4ny.kernelmanager.ui.screens.BatteryScreen
 import com.h4ny.kernelmanager.ui.screens.SettingsScreen
+import com.h4ny.kernelmanager.ui.screens.LegalInformationScreen
+
+internal const val LEGAL_ROUTE = "legal_information"
 
 @Composable
 fun H4nYNavHost(
@@ -27,7 +32,11 @@ fun H4nYNavHost(
     NavHost(
         navController = navController,
         startDestination = NavigationDestination.DEFAULT.route,
-        modifier = modifier
+        modifier = modifier,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None }
     ) {
         composable(
             route = NavigationDestination.DASHBOARD.route
@@ -53,6 +62,12 @@ fun H4nYNavHost(
             BatteryScreen(diagnosticViewModel = diagnosticViewModel)
         }
 
+        composable(route = LEGAL_ROUTE) {
+            LegalInformationScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
         composable(
             route = NavigationDestination.SETTINGS.route
         ) {
@@ -61,7 +76,12 @@ fun H4nYNavHost(
                 isSaving = isSaving,
                 error = error,
                 onThemeSelected = onThemeSelected,
-                onDismissError = onDismissError
+                onDismissError = onDismissError,
+                onOpenLegalInformation = {
+                    navController.navigate(LEGAL_ROUTE) {
+                        launchSingleTop = true
+                    }
+                }
             )
         }
     }

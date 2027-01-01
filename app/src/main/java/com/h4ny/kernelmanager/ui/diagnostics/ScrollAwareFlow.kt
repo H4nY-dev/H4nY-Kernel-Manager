@@ -1,6 +1,6 @@
 package com.h4ny.kernelmanager.ui.diagnostics
 
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.flatMapLatest
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun <T> StateFlow<T>.whileScrollIdle(
-    scrollState: ScrollState
+    scrollState: ScrollableState
 ): Flow<T> {
     val source = this
     return snapshotFlow { scrollState.isScrollInProgress }

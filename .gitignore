@@ -40,3 +40,21 @@ Thumbs.db
 
 # Local source archives and pre-patch backups
 /archives/
+
+# Additional security exclusions
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.properties
+
+# Private development and retired testing tools
+/tools/km-scripts/
+/tools/testing/
+/docs/ATS-DEVELOPMENT-STATUS.md
+
+# Approved public validation evidence
+!/docs/validation/KM4-RUNTIME-INTEGRATION.log

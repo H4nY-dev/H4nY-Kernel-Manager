@@ -37,6 +37,7 @@ fun SettingsScreen(
     error: String?,
     onThemeSelected: (ThemeMode) -> Unit,
     onDismissError: () -> Unit,
+    onOpenLegalInformation: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -180,9 +181,16 @@ fun SettingsScreen(
 
             H4nYinfoRow(
                 label = stringResource(R.string.settings_project_type),
-                value = stringResource(R.string.settings_open_source),
+                value = stringResource(R.string.settings_source_available),
                 showDivider = false
             )
+
+            OutlinedButton(
+                onClick = onOpenLegalInformation,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.legal_title))
+            }
 
             HorizontalDivider(
                 color = colors.outline.copy(alpha = 0.4f)

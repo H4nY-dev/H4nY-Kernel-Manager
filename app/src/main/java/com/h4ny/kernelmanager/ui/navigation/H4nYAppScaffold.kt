@@ -30,10 +30,17 @@ fun H4nYAppScaffold(
     val backStackEntry by
         navController.currentBackStackEntryAsState()
 
+    val isLegalScreen =
+        backStackEntry?.destination?.route == LEGAL_ROUTE
+
     val selectedDestination =
-        NavigationDestination.fromRoute(
-            backStackEntry?.destination?.route
-        ) ?: NavigationDestination.DEFAULT
+        if (isLegalScreen) {
+            NavigationDestination.SETTINGS
+        } else {
+            NavigationDestination.fromRoute(
+                backStackEntry?.destination?.route
+            ) ?: NavigationDestination.DEFAULT
+        }
 
     LaunchedEffect(selectedDestination) {
         diagnosticViewModel.setMonitoringTarget(
@@ -62,24 +69,26 @@ fun H4nYAppScaffold(
         contentColor = MaterialTheme.colorScheme.onBackground,
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            H4nYBottomNavigationBar(
-                selectedDestination = selectedDestination,
-                onDestinationSelected = { destination ->
-                    if (destination != selectedDestination) {
-                        navController.navigate(destination.route) {
-                            popUpTo(
-                                navController.graph
-                                    .findStartDestination().id
-                            ) {
-                                saveState = true
-                            }
+            if (!isLegalScreen) {
+                H4nYBottomNavigationBar(
+                    selectedDestination = selectedDestination,
+                    onDestinationSelected = { destination ->
+                        if (destination != selectedDestination) {
+                            navController.navigate(destination.route) {
+                                popUpTo(
+                                    navController.graph
+                                        .findStartDestination().id
+                                ) {
+                                    saveState = true
+                                }
 
-                            launchSingleTop = true
-                            restoreState = true
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     }
-                }
-            )
+                )
+            }
         }
     ) { innerPadding ->
         H4nYNavHost(

@@ -3,6 +3,7 @@ package com.h4ny.kernelmanager.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.ScrollState
@@ -73,6 +74,7 @@ fun H4nYLazyDiagnosticLayout(
     @DrawableRes iconRes: Int,
     modifier: Modifier = Modifier,
     accentColor: Color = MaterialTheme.colorScheme.primary,
+    scrollState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit
 ) {
     Surface(
@@ -80,7 +82,7 @@ fun H4nYLazyDiagnosticLayout(
         color = MaterialTheme.colorScheme.background
     ) {
         LazyColumn(
-            state = rememberLazyListState(),
+            state = scrollState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 horizontal = H4nYDimensions.ScreenHorizontalPadding,

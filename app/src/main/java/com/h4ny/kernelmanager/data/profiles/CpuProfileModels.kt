@@ -72,7 +72,7 @@ internal data class CpuProfileSnapshot(
         get() = policies.mapValues { it.value.settings }
 
     fun isReference(): Boolean =
-        bootId.matches(Regex("[0-9a-fA-F-]{36}")) &&
+        CpuProfileBootId.isValid(bootId) &&
             policies.keys == CpuPolicyId.entries.toSet() &&
             policies.all { (id, policy) -> id == policy.id && policy.isReference() }
 

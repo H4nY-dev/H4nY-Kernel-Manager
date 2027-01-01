@@ -142,7 +142,7 @@
     <string name="settings_release_channel">Release channel</string>
     <string name="settings_target_device">Target device</string>
     <string name="settings_project_type">Project type</string>
-    <string name="settings_open_source">Open-source (planned)</string>
+    <string name="settings_source_available">Source-Available Freeware</string>
     <string name="settings_precision">Built with precision.</string>
     <string name="settings_passion">Developed with passion.</string>
     <string name="settings_error">Settings error</string>
@@ -435,4 +435,25 @@
     <string name="profile_recovery_required">Recovery required. Restore the saved original settings before applying another profile.</string>
     <string name="profile_no_original">No original settings are saved for this boot session.</string>
     <string name="profile_storage_error">Recovery storage could not be verified. CPU controls are blocked until the saved state can be checked. Check current settings; do not assume recovery has succeeded.</string>
+    <string name="legal_title">Legal information</string>
+    <string name="legal_subtitle">Application license and attribution</string>
+    <string name="legal_application_license">Application license</string>
+    <string name="legal_language">License language</string>
+    <string name="legal_back">Back</string>
+    <string name="legal_read_error">Unable to load license text.</string>
+    <string name="legal_loading">Loading license...</string>
+    <string name="legal_draft">Internal licensing assessment completed with qualifications. Independent legal clearance has not been obtained.</string>
+    <string name="legal_third_party">Third-party licenses</string>
+    <string name="legal_third_party_pending">Third-party license notices are pending verification.</string>
+
+    <!-- Third-party license documents -->
+    <string name="legal_third_party_summary">116 components · 3 license types</string>
+    <string name="legal_notices_title">Third-Party Notices</string>
+    <string name="legal_apache_title">Apache License 2.0</string>
+    <string name="legal_protobuf_title">Protobuf – BSD 3-Clause</string>
+    <string name="legal_threetenbp_title">ThreeTenBP – BSD 3-Clause</string>
+    <string name="legal_boost_title">Boost Software License 1.0</string>
+    <string name="legal_expand">Expand</string>
+    <string name="legal_collapse">Collapse</string>
+    <string name="legal_third_party_review">Technical license and attribution review completed. Independent legal clearance has not been obtained.</string>
 </resources>

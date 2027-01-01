@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible issue without confidential information.
+title: "[Bug]: "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App version
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, Android, kernel and root provider
+      description: Do not include serial numbers or other identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Describe safe steps and the expected and observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted diagnostic logs
+      description: Never attach secrets, personal data or vulnerability details.
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: This is not a private security vulnerability (see SECURITY.md).
+          required: true

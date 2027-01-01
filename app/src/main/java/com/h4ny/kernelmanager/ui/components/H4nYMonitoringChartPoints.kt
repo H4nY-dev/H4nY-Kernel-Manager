@@ -1,6 +1,6 @@
 package com.h4ny.kernelmanager.ui.components
 
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -13,7 +13,7 @@ import com.h4ny.kernelmanager.ui.diagnostics.whileScrollIdle
 internal fun monitoringChartPoints(
     viewModel: DiagnosticViewModel,
     metric: MonitoringMetric,
-    scrollState: ScrollState
+    scrollState: ScrollableState
 ): List<H4nYChartPoint> {
     val revisionFlow = remember(viewModel, metric) {
         viewModel.historyRevision(metric)

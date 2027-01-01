@@ -5,9 +5,6 @@ package com.h4ny.kernelmanager.data.profiles
  * No caller-supplied shell command or path can enter this interface.
  */
 internal object CpuProfileShell {
-    private val bootPattern = Regex(
-        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-    )
 
     private val guard = """
         [ "${'$'}(/system/bin/id -u)" = 0 ] || exit 20
@@ -46,7 +43,7 @@ internal object CpuProfileShell {
         field: CpuSettingField,
         value: String
     ): String? {
-        if (!bootPattern.matches(bootId)) return null
+        if (!CpuProfileBootId.isValid(bootId)) return null
         if (!valid(policy, expected)) return null
         val next = when (field) {
             CpuSettingField.MIN -> expected.copy(minKhz = value.toIntOrNull() ?: return null)
@@ -92,7 +89,7 @@ internal object CpuProfileShell {
         val lines = output.trim().lines()
         if (lines.size != 4 || lines.last() != "END") return null
         val boot = lines.first().removePrefix("BOOT|")
-        if (!bootPattern.matches(boot) || lines.first() != "BOOT|$boot") return null
+        if (!CpuProfileBootId.isValid(boot) || lines.first() != "BOOT|$boot") return null
         val policies = mutableMapOf<CpuPolicyId, CpuPolicyState>()
         for (line in lines.subList(1, 3)) {
             val p = line.split('|')
